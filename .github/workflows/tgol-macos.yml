@@ -1,0 +1,110 @@
+name: TGOL macOS beta builds
+
+on:
+  workflow_dispatch:
+    inputs:
+      architecture:
+        description: Mac architecture to build
+        type: choice
+        options: [both, arm64, x64]
+        default: both
+      sharing_fixture:
+        description: Opt in to the isolated manual sharing UI smoke. It cannot stage a draft release.
+        type: boolean
+        default: false
+      draft_tag:
+        description: Optional existing draft release tag; leave blank for test artifacts only.
+        type: string
+        required: false
+
+permissions:
+  contents: read
+
+jobs:
+  build-macos:
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(inputs.architecture == 'arm64' && '[{"runner":"macos-15","arch":"arm64"}]' || inputs.architecture == 'x64' && '[{"runner":"macos-15-intel","arch":"x64"}]' || '[{"runner":"macos-15","arch":"arm64"},{"runner":"macos-15-intel","arch":"x64"}]') }}
+    runs-on: ${{ matrix.runner }}
+    env:
+      VITE_TGOL_ENABLE_SHARING: ${{ inputs.sharing_fixture }}
+    steps:
+      - name: Refuse to stage a sharing fixture as a beta release
+        if: inputs.sharing_fixture && inputs.draft_tag != ''
+        run: exit 1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 24.23.0
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.13'
+      - run: python -m pip install playwright==1.62.0
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - run: node scripts/package-macos.mjs ${{ matrix.arch }} mac-artifacts
+      - name: Run the packaged app before retaining the artifact
+        shell: bash
+        env:
+          ARCH: ${{ matrix.arch }}
+        run: |
+          set -euo pipefail
+          scratch="$RUNNER_TEMP/tgol-packaged-test"
+          mkdir "$scratch"
+          (cd mac-artifacts && shasum -a 256 -c SHA256SUMS.txt)
+          ditto -x -k "mac-artifacts/TGOL-macOS-${ARCH}-beta.zip" "$scratch"
+          app="$scratch/The Game of Life.app"
+          codesign --verify --strict --deep "$app"
+          binary="$app/Contents/MacOS/Electron"
+          python -B scripts/smoke-portable-desktop.py --root . --electron "$binary" --packaged
+          if [[ "$VITE_TGOL_ENABLE_SHARING" == "true" ]]; then
+            python -B scripts/smoke-mac-parity.py --root . --electron "$binary" --packaged --sharing-fixture
+          else
+            python -B scripts/smoke-mac-parity.py --root . --electron "$binary" --packaged
+          fi
+          python -B scripts/smoke-beta-projects.py --root . --electron "$binary" --packaged
+          python -B scripts/smoke-electron-recovery.py --root . --electron "$binary" --packaged
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: ${{ inputs.sharing_fixture && 'tgol-sharing-fixture-mac' || 'tgol-beta-mac' }}-${{ matrix.arch }}
+          path: mac-artifacts/
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
+
+  stage-draft-assets:
+    if: ${{ !inputs.sharing_fixture && inputs.draft_tag != '' && inputs.architecture == 'both' }}
+    needs: build-macos
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    permissions:
+      actions: read
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      DRAFT_TAG: ${{ inputs.draft_tag }}
+    steps:
+      - name: Attach only verified packages to the existing draft
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$DRAFT_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+-beta\.[0-9]+$ ]]
+          release=$(gh release view "$DRAFT_TAG" --repo "$GITHUB_REPOSITORY" --json isDraft,isPrerelease,targetCommitish)
+          jq -e --arg sha "$GITHUB_SHA" '.isDraft and .isPrerelease and .targetCommitish == $sha' <<<"$release"
+          work=$(mktemp -d)
+          gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --pattern 'tgol-beta-mac-*' --dir "$work"
+          files=()
+          for arch in arm64 x64; do
+            dir="$work/tgol-beta-mac-$arch"
+            (cd "$dir" && sha256sum --check --strict SHA256SUMS.txt)
+            zip="$dir/TGOL-macOS-$arch-beta.zip"
+            sum="$dir/TGOL-macOS-$arch-SHA256.txt"
+            cp "$dir/SHA256SUMS.txt" "$sum"
+            files+=("$zip" "$sum")
+          done
+          gh release upload "$DRAFT_TAG" --repo "$GITHUB_REPOSITORY" "${files[@]}"

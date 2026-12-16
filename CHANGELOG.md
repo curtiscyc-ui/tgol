@@ -1,0 +1,17 @@
+# Changelog
+
+## 0.1.0-beta.3
+
+The personal desktop beta is for planning your own projects, deadlines, and study offline.
+
+- No account or server is needed. Shared Projects and invitations are off in this beta; multiplayer is planned for a future update.
+- Keeps the earlier deadline, Home keyboard focus, Calendar and Electron backup improvements.
+
+## 0.1.0-beta.1
+
+- New projects start with Blank by default: Overview, Board, List, Table, Timeline, Files, and Activity, without starter tasks. Personal and Study are optional; each workspace has one Study timetable.
+- On a fresh profile, TGOL opens in Dashboard with Liquid Glass and a skippable getting-started guide. Existing layouts and themes are unchanged.
+- Removed prototype entries from Help and stopped generating links to the upstream website for local records.
+- Refreshed the Windows x64 and macOS builds and their dependency lockfile.
+
+Always back up an existing workspace before testing preview builds. Windows portable builds are unsigned; macOS builds are not notarized.

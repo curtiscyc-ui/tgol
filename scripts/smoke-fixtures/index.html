@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>TGOL synthetic smoke fixture</title>
+  </head>
+  <body>
+    <div class="wcol">
+      <div class="wcard event">Fixture one</div>
+      <div class="wcard event">Synthetic private appointment title</div>
+    </div>
+    <script>
+      const host = window.chrome.webview;
+      const trace = [];
+      const workspace = {
+        workspaceVersion: 1,
+        data: {
+          ws: { id: 'w1', name: 'Synthetic workspace' },
+          workspaces: [{ id: 'w1', name: 'Synthetic workspace' }],
+          tasks: [],
+          projects: [],
+          members: [],
+          projOrder: [],
+          comments: [],
+          events: [],
+          files: [],
+          activity: [],
+          notifs: [],
+        },
+        trace,
+      };
+      function persist() {
+        host.postMessage('save:' + JSON.stringify(workspace));
+      }
+      host.addEventListener('message', ({ data }) => {
+        if (data.type === 'school') {
+          trace.push(data.rows.length);
+          persist();
+        }
+      });
+      persist();
+      setInterval(() => {
+        host.postMessage('school');
+        persist();
+      }, 350);
+    </script>
+  </body>
+</html>

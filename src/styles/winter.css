@@ -1,0 +1,148 @@
+/* Christmas Night: dark glacial colors with an optional decorative scene. */
+:root[data-winter] {
+  --bg: #0b1328;
+  --bg-side: #0d172c;
+  --surface: #141f37;
+  --surface-2: #192644;
+  --surface-3: #233454;
+  --sunken: #0a1428;
+  --border: #293b59;
+  --border-strong: #426285;
+  --divider: #263654;
+  --text: #eff5ff;
+  --text-2: #c1d0e8;
+  --text-3: #9caecd;
+  --text-4: #8298ba;
+  --text-inv: #0c1628;
+  --acc-d: #9bd8ff;
+  --green: #8bdcc1;
+  --amber: #fbce87;
+  --red: #f3a0ab;
+  --violet: #c5b0ff;
+  --overlay: #040817c4;
+}
+:root[data-winter] body {
+  background: radial-gradient(ellipse at 78% -15%, #263f6a 0, transparent 56%), radial-gradient(ellipse at 100% 110%, #1e3e49 0, transparent 35%), var(--bg);
+}
+:root[data-winter] .side,
+:root[data-winter] .topbar {
+  background-color: color-mix(in srgb, var(--bg-side) 86%, transparent);
+}
+:root[data-winter] .panel {
+  border-color: #34496a;
+}
+.tcard[data-v='winter'] .tprev {
+  background: radial-gradient(ellipse at 90% 10%, #365b83, #0b1329 75%);
+}
+.winter-scene,
+.winter-scene * {
+  pointer-events: none;
+}
+.winter-scene {
+  position: fixed;
+  z-index: 8;
+  inset: 0;
+  overflow: hidden;
+  contain: strict;
+}
+body:has([aria-modal='true']) .winter-scene {
+  visibility: hidden;
+}
+.winter-snow {
+  position: absolute;
+  inset: 0;
+}
+.winter-snow i {
+  position: absolute;
+  top: -9px;
+  left: var(--x);
+  width: var(--sz);
+  height: var(--sz);
+  border-radius: 50%;
+  background: #e1f4ff;
+  opacity: var(--alpha);
+  animation: winter-fall var(--speed) var(--phase) linear infinite;
+}
+@keyframes winter-fall {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(var(--drift), calc(100dvh + 18px), 0);
+  }
+}
+.winter-garland {
+  position: absolute;
+  inset: 0 15px auto;
+  height: 14px;
+  display: flex;
+  justify-content: space-between;
+  border-top: 1px solid #9cc8df4f;
+  opacity: 0.82;
+}
+.winter-garland i {
+  position: relative;
+  margin-top: var(--sag);
+  width: 4px;
+  height: 5px;
+  border-radius: 40% 40% 65% 65%;
+  background: var(--bulb);
+  box-shadow: 0 0 7px 1px var(--bulb);
+  animation: winter-twinkle 5s var(--phase) ease-in-out infinite alternate;
+}
+.winter-garland i::before {
+  position: absolute;
+  content: '';
+  width: 1px;
+  height: var(--sag);
+  bottom: 100%;
+  left: 50%;
+  background: #9cc8df4f;
+}
+@keyframes winter-twinkle {
+  from {
+    opacity: 0.52;
+  }
+  to {
+    opacity: 0.94;
+  }
+}
+.winter-tree {
+  position: absolute;
+  bottom: 13px;
+  right: 13px;
+  width: clamp(92px, 11vw, 156px);
+  opacity: 0.64;
+  filter: drop-shadow(0 0 17px #9edbfc40);
+}
+.winter-ornaments {
+  animation: winter-twinkle 4.8s ease-in-out infinite alternate;
+}
+.winter-ornaments circle {
+  filter: drop-shadow(0 0 3px currentColor);
+}
+@media (max-width: 900px) {
+  .winter-tree {
+    display: none;
+  }
+  .winter-garland i:nth-child(even),
+  .winter-snow i:nth-child(even) {
+    display: none;
+  }
+}
+:root[data-motion='reduce'] .winter-scene *,
+:root[data-motion='reduce'] .winter-scene *::before {
+  animation: none !important;
+}
+:root[data-motion='reduce'] .winter-snow {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .winter-scene *,
+  .winter-scene *::before {
+    animation: none !important;
+  }
+  .winter-snow {
+    display: none;
+  }
+}

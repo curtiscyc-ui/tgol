@@ -1,0 +1,49 @@
+{
+  "version": 1,
+  "components": [
+    {
+      "modules": [
+        "features/backup.js",
+        "overlays/drawer.js",
+        "overlays/modals.js",
+        "overlays/palette.js",
+        "overlays/popovers.js",
+        "pages/auth.js",
+        "pages/design-system.js",
+        "pages/inbox.js",
+        "pages/notifications.js",
+        "pages/settings.js",
+        "shell/layout.js",
+        "shell/render.js",
+        "ui/toast.js"
+      ],
+      "edges": [
+        ["features/backup.js", "ui/toast.js"],
+        ["overlays/drawer.js", "overlays/modals.js"],
+        ["overlays/drawer.js", "overlays/palette.js"],
+        ["overlays/drawer.js", "overlays/popovers.js"],
+        ["overlays/modals.js", "shell/render.js"],
+        ["overlays/palette.js", "overlays/modals.js"],
+        ["overlays/palette.js", "shell/render.js"],
+        ["overlays/popovers.js", "shell/render.js"],
+        ["pages/auth.js", "overlays/modals.js"],
+        ["pages/design-system.js", "shell/layout.js"],
+        ["pages/inbox.js", "overlays/drawer.js"],
+        ["pages/notifications.js", "pages/inbox.js"],
+        ["pages/settings.js", "features/backup.js"],
+        ["pages/settings.js", "overlays/modals.js"],
+        ["shell/layout.js", "pages/design-system.js"],
+        ["shell/layout.js", "pages/inbox.js"],
+        ["shell/layout.js", "pages/notifications.js"],
+        ["shell/layout.js", "pages/settings.js"],
+        ["shell/layout.js", "shell/render.js"],
+        ["shell/render.js", "overlays/drawer.js"],
+        ["shell/render.js", "overlays/palette.js"],
+        ["shell/render.js", "overlays/popovers.js"],
+        ["shell/render.js", "pages/auth.js"],
+        ["shell/render.js", "shell/layout.js"],
+        ["ui/toast.js", "shell/render.js"]
+      ]
+    }
+  ]
+}

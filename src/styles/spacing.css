@@ -1,0 +1,133 @@
+/* Limit the adjustments to the three list views. */
+.content:is([data-keep^='c:tasks:'], [data-keep^='c:mytasks:'], [data-keep^='c:project:'][data-keep*=':schoolwork:']) .list-wrap {
+  container-type: inline-size;
+  min-width: 0;
+  & .tlist {
+    --status-width: 166px;
+    --assignee-width: 142px;
+    --project-width: 150px;
+  }
+  & .thead,
+  & .trow {
+    grid-template-columns: 18px 30px minmax(210px, 1fr) var(--metadata) 36px;
+  }
+  & .trow .pillbtn {
+    min-width: 0;
+    overflow: hidden;
+    padding-inline: 5px;
+  }
+  & .trow .pillbtn > span {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  & .trow .pillbtn > :is(.av, .pdot, svg),
+  & .ttl > :is(.meta-mini, .ibtn) {
+    flex: none;
+  }
+  & .trow .ttl .tt {
+    min-width: 0;
+  }
+  & .ttl > .xpill {
+    max-width: 36%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    flex: none;
+  }
+  & .thead > [data-a='sortBy'] {
+    padding-left: 13px;
+  }
+  & .thead > [data-f='title'] {
+    padding-left: 34px;
+  }
+  & .grp {
+    height: 36px;
+    margin-top: 6px;
+    gap: 9px;
+  }
+  & .grp .cnt {
+    font-size: var(--fs-xs);
+  }
+  & .grp [data-a='startComposer'] {
+    margin-left: 4px;
+  }
+  & .addrow {
+    height: 30px;
+    font-size: var(--fs-xs);
+    border-bottom-color: transparent;
+  }
+  & .trow .ttl > .ibtn {
+    width: 20px;
+    margin-left: 0 !important;
+  }
+  & .trow .ttl {
+    gap: 7px;
+  }
+  @container (max-width:1020px) {
+    .tlist {
+      --status-width: 151px;
+      --assignee-width: 126px;
+      --project-width: 122px;
+    }
+    .trow > .c-meta {
+      padding-inline: 4px;
+    }
+    .thead > [data-a='sortBy']:not([data-f='title']) {
+      padding-left: 9px;
+    }
+  }
+  @container (max-width:944px) {
+    .tlist:has(.c-project, .c-assignee) .thead {
+      display: none;
+    }
+    .tlist:has(.c-project, .c-assignee) .trow {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px 8px;
+      align-items: center;
+      padding: 8px 6px 8px 24px;
+    }
+    .tlist:has(.c-project, .c-assignee) .trow > .handle {
+      position: absolute;
+      left: 4px;
+      top: 12px;
+    }
+    .tlist:has(.c-project, .c-assignee) .trow > .c-check {
+      padding: 0;
+      order: 0;
+    }
+    .tlist:has(.c-project, .c-assignee) .trow > .ttl {
+      order: 1;
+      flex: 1 0 calc(100% - 70px);
+      padding: 0;
+    }
+    .tlist:has(.c-project, .c-assignee) .trow > .c-more {
+      order: 2;
+      padding: 0;
+    }
+    .tlist:has(.c-project, .c-assignee) .trow > .c-meta {
+      order: 3;
+      padding: 0;
+      max-width: 42%;
+    }
+
+    .tlist:has(.c-project, .c-assignee) .ttl + .c-meta {
+      margin-left: 24px;
+    }
+  }
+}
+.content[data-keep^='c:tasks:'] .list-wrap .tlist {
+  --metadata: var(--status-width) var(--assignee-width) 112px 122px var(--project-width);
+}
+.content[data-keep^='c:mytasks:'] .list-wrap .tlist {
+  --metadata: var(--project-width) var(--status-width) 112px 122px;
+}
+.content[data-keep^='c:project:'][data-keep*=':schoolwork:'] {
+  & .list-wrap .tlist {
+    --metadata: var(--status-width) 120px 124px;
+  }
+  & .toolbar {
+    gap: 8px;
+    padding-block: 9px;
+  }
+}

@@ -1,0 +1,141 @@
+.project-fields,
+.subject-row,
+.goal-areas {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.project-fields {
+  margin: 10px 0;
+}
+.project-fields label {
+  flex: 1;
+  min-width: 112px;
+  display: grid;
+  gap: 4px;
+  color: var(--text-2);
+  font-size: var(--fs-xs);
+}
+.project-fields .input,
+.project-fields .select {
+  width: 100%;
+}
+.subject-row {
+  padding: 8px var(--gutter);
+  gap: 6px;
+  border-bottom: 1px solid var(--divider);
+}
+.subject-row [aria-pressed='true'] {
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+.goal-areas {
+  padding: 16px var(--gutter);
+  align-items: flex-start;
+  max-height: 42vh;
+  overflow: auto;
+  flex-shrink: 0;
+}
+.goal-areas section {
+  flex: 1;
+  min-width: 155px;
+  background: var(--sunken);
+  border: 1px solid var(--divider);
+  border-radius: var(--r-lg);
+  padding: 0 6px 6px;
+}
+.goal-entry {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  width: 100%;
+  padding: 7px;
+  font-size: var(--fs-sm);
+}
+.goal-entry:hover {
+  background: var(--surface);
+}
+.goal-entry .faint {
+  white-space: nowrap;
+  font-size: var(--fs-xs);
+}
+.money-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--fs-sm);
+  text-align: left;
+}
+.money-table th,
+.money-table td {
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--divider);
+}
+.money-table :is(th, td):first-child {
+  padding-left: var(--gutter);
+}
+.money-table thead {
+  font-size: var(--fs-xs);
+  color: var(--text-2);
+}
+.money-table .money-section {
+  background: var(--sunken);
+}
+.money-table .money-section .pdot {
+  display: inline-block;
+  margin-right: 6px;
+}
+.money-table .input {
+  max-width: 125px;
+  height: 28px;
+}
+.money-table .addcard {
+  width: auto;
+}
+.money-table .link {
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.kit-picker {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 12px 0;
+  margin-bottom: 14px;
+  border-bottom: 1px solid var(--divider);
+  font-size: var(--fs-sm);
+}
+.kit-picker b {
+  margin-right: 6px;
+  font-weight: 500;
+}
+.name-fields {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+.name-fields legend {
+  font-weight: 600;
+  font-size: var(--fs-sm);
+  padding: 0;
+  margin-bottom: 6px;
+}
+.name-fields label {
+  display: grid;
+  grid-template-columns: minmax(96px, 34%) 1fr;
+  align-items: center;
+  gap: 12px;
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+  margin: 5px 0;
+}
+.name-fields .input {
+  height: 32px;
+  min-width: 0;
+}
+.name-fields + .name-fields {
+  border-top: 1px solid var(--divider);
+}

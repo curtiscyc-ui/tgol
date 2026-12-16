@@ -1,0 +1,615 @@
+{
+  "format": "tgol-workspace-backup",
+  "version": 1,
+  "exportedAt": "2026-12-16T08:45:00+08:00",
+  "workspace": {
+    "workspaceVersion": 1,
+    "data": {
+      "ws": {
+        "id": "w1",
+        "name": "Personal",
+        "url": "personal",
+        "c": "#5A67D8",
+        "plan": "Local"
+      },
+      "workspaces": [
+        {
+          "id": "w1",
+          "name": "Personal",
+          "url": "personal",
+          "c": "#5A67D8",
+          "plan": "Local"
+        }
+      ],
+      "me": "m1",
+      "members": [
+        {
+          "id": "m1",
+          "name": "Me",
+          "email": "",
+          "role": "Owner",
+          "team": "",
+          "title": "",
+          "c": "#5A67D8",
+          "status": "active",
+          "last": 0,
+          "tz": "Asia/Hong_Kong"
+        }
+      ],
+      "teams": [],
+      "projects": [
+        {
+          "id": "p1",
+          "key": "FILM",
+          "name": "Short Film",
+          "icon": "folder",
+          "color": "indigo",
+          "status": "active",
+          "team": "",
+          "lead": "m1",
+          "due": "2026-12-26",
+          "start": "2026-12-14",
+          "fav": true,
+          "members": [
+            "m1"
+          ],
+          "desc": "A three-minute short, from rough cut to premiere.",
+          "milestones": [],
+          "last": 0
+        },
+        {
+          "id": "p2",
+          "key": "REV",
+          "name": "Revision Sprint",
+          "icon": "folder",
+          "color": "indigo",
+          "status": "active",
+          "team": "",
+          "lead": "m1",
+          "due": "2026-12-26",
+          "start": "2026-12-14",
+          "fav": true,
+          "members": [
+            "m1"
+          ],
+          "desc": "Weekly study plan.",
+          "milestones": [],
+          "last": 0
+        },
+        {
+          "id": "p3",
+          "key": "PORT",
+          "name": "Portfolio Refresh",
+          "icon": "folder",
+          "color": "indigo",
+          "status": "active",
+          "team": "",
+          "lead": "m1",
+          "due": "2026-12-26",
+          "start": "2026-12-14",
+          "fav": true,
+          "members": [
+            "m1"
+          ],
+          "desc": "Personal design portfolio.",
+          "milestones": [],
+          "last": 0
+        }
+      ],
+      "projOrder": [
+        "p1",
+        "p2",
+        "p3"
+      ],
+      "tasks": [
+        {
+          "id": "readme-1",
+          "key": "FILM-1",
+          "project": "p1",
+          "title": "Write the one-page pitch",
+          "desc": "",
+          "status": "done",
+          "priority": "medium",
+          "due": "2026-12-14",
+          "start": "2026-12-12",
+          "assignee": null,
+          "labels": [],
+          "subtasks": [],
+          "attachments": [],
+          "deps": [],
+          "estimate": null,
+          "created": 1797417837963,
+          "updated": 1797417837963,
+          "order": 1,
+          "recur": null,
+          "fav": false,
+          "completedAt": 1797325200000
+        },
+        {
+          "id": "readme-2",
+          "key": "FILM-2",
+          "project": "p1",
+          "title": "Scout two locations",
+          "desc": "",
+          "status": "done",
+          "priority": "low",
+          "due": "2026-12-15",
+          "start": "2026-12-12",
+          "assignee": null,
+          "labels": [],
+          "subtasks": [],
+          "attachments": [],
+          "deps": [],
+          "estimate": null,
+          "created": 1797417837964,
+          "updated": 1797417837964,
+          "order": 2,
+          "recur": null,
+          "fav": false,
+          "completedAt": 1797325200000
+        },
+        {
+          "id": "readme-3",
+          "key": "FILM-3",
+          "project": "p1",
+          "title": "Cut the rough edit",
+          "desc": "List the shots that need another pass, then share a rough export for feedback.",
+          "status": "progress",
+          "priority": "high",
+          "due": "2026-12-18",
+          "start": "2026-12-15",
+          "assignee": "m1",
+          "labels": [],
+          "subtasks": [],
+          "attachments": [],
+          "deps": [
+            "readme-2"
+          ],
+          "estimate": null,
+          "created": 1797417837964,
+          "updated": 1797417837964,
+          "order": 3,
+          "recur": null,
+          "fav": false
+        },
+        {
+          "id": "readme-4",
+          "key": "FILM-4",
+          "project": "p1",
+          "title": "Record voiceover",
+          "desc": "",
+          "status": "progress",
+          "priority": "medium",
+          "due": "2026-12-19",
+          "start": "2026-12-16",
+          "assignee": null,
+          "labels": [],
+          "subtasks": [],
+          "attachments": [],
+          "deps": [],
+          "estimate": null,
+          "created": 1797417837964,
+          "updated": 1797417837964,
+          "order": 4,
+          "recur": null,
+          "fav": false
+        },
+        {
+          "id": "readme-5",
+          "key": "FILM-5",
+          "project": "p1",
+          "title": "Draft title cards",
+          "desc": "",
+          "status": "progress",
+          "priority": "medium",
+          "due": "2026-12-20",
+          "start": "2026-12-16",
+          "assignee": null,
+          "labels": [],
+          "subtasks": [],
+          "attachments": [],
+          "deps": [],
+          "estimate": null,
+          "created": 1797417837964,
+          "updated": 1797417837964,
+          "order": 5,
+          "recur": null,
+          "fav": false
+        },
+        {
+          "id": "readme-6",
+          "key": "FILM-6",
+          "project": "p1",
+          "title": "Build the sound mix",
+          "desc": "",
+          "status": "todo",
+          "priority": "high",
+          "due": "2026-12-21",
+          "start": "2026-12-18",
+          "assignee": "m1",
+          "labels": [],
+          "subtasks": [],
+          "attachments": [],
+          "deps": [
+            "readme-3"
+          ],
+          "estimate": null,
+          "created": 1797417837964,
+          "updated": 1797417837964,
+          "order": 6,
+          "recur": null,
+          "fav": false
+        },
+        {
+          "id": "readme-7",
+          "key": "FILM-7",
+          "project": "p1",
+          "title": "Review with the team",
+          "desc": "",
+          "status": "todo",
+          "priority": "medium",
+          "due": "2026-12-22",
+          "start": "2026-12-20",
+          "assignee": null,
+          "labels": [],
+          "subtasks": [],
+          "attachments": [],
+          "deps": [],
+          "estimate": null,
+          "created": 1797417837964,
+          "updated": 1797417837964,
+          "order": 7,
+          "recur": null,
+          "fav": false
+        },
+        {
+          "id": "readme-8",
+          "key": "FILM-8",
+          "project": "p1",
+          "title": "Export the final cut",
+          "desc": "",
+          "status": "todo",
+          "priority": "medium",
+          "due": "2026-12-24",
+          "start": "2026-12-22",
+          "assignee": null,
+          "labels": [],
+          "subtasks": [],
+          "attachments": [],
+          "deps": [
+            "readme-6"
+          ],
+          "estimate": null,
+          "created": 1797417837964,
+          "updated": 1797417837964,
+          "order": 8,
+          "recur": null,
+          "fav": false
+        },
+        {
+          "id": "readme-9",
+          "key": "FILM-9",
+          "project": "p1",
+          "title": "Design premiere poster",
+          "desc": "",
+          "status": "backlog",
+          "priority": "low",
+          "due": "2026-12-25",
+          "start": "2026-12-23",
+          "assignee": null,
+          "labels": [],
+          "subtasks": [],
+          "attachments": [],
+          "deps": [],
+          "estimate": null,
+          "created": 1797417837964,
+          "updated": 1797417837964,
+          "order": 9,
+          "recur": null,
+          "fav": false
+        },
+        {
+          "id": "readme-10",
+          "key": "FILM-10",
+          "project": "p1",
+          "title": "Cut a 15-second teaser",
+          "desc": "",
+          "status": "backlog",
+          "priority": "low",
+          "due": "2026-12-26",
+          "start": "2026-12-24",
+          "assignee": null,
+          "labels": [],
+          "subtasks": [],
+          "attachments": [],
+          "deps": [],
+          "estimate": null,
+          "created": 1797417837964,
+          "updated": 1797417837964,
+          "order": 10,
+          "recur": null,
+          "fav": false
+        },
+        {
+          "id": "readme-11",
+          "key": "REV-11",
+          "project": "p2",
+          "title": "Finish the functions practice set",
+          "desc": "",
+          "status": "todo",
+          "priority": "high",
+          "due": "2026-12-17",
+          "start": "2026-12-16",
+          "assignee": "m1",
+          "labels": [],
+          "subtasks": [],
+          "attachments": [],
+          "deps": [],
+          "estimate": null,
+          "created": 1797417837964,
+          "updated": 1797417837964,
+          "order": 11,
+          "recur": null,
+          "fav": false,
+          "subject": "Maths"
+        },
+        {
+          "id": "readme-12",
+          "key": "PORT-12",
+          "project": "p3",
+          "title": "Update project thumbnails",
+          "desc": "",
+          "status": "todo",
+          "priority": "low",
+          "due": "2026-12-19",
+          "start": "2026-12-17",
+          "assignee": null,
+          "labels": [],
+          "subtasks": [],
+          "attachments": [],
+          "deps": [],
+          "estimate": null,
+          "created": 1797417837964,
+          "updated": 1797417837964,
+          "order": 12,
+          "recur": null,
+          "fav": false
+        },
+        {
+          "id": "readme-13",
+          "key": "REV-13",
+          "project": "p2",
+          "title": "Review circuits diagrams",
+          "desc": "Synthetic project fixture only.",
+          "status": "todo",
+          "priority": "none",
+          "due": "2026-12-16",
+          "start": "2026-12-14",
+          "assignee": null,
+          "labels": [],
+          "subtasks": [],
+          "attachments": [],
+          "deps": [],
+          "estimate": null,
+          "created": 1,
+          "updated": 1,
+          "order": 13,
+          "recur": null,
+          "fav": false,
+          "subject": "Physics"
+        },
+        {
+          "id": "readme-14",
+          "key": "REV-14",
+          "project": "p2",
+          "title": "Outline the market failure response",
+          "desc": "Synthetic project fixture only.",
+          "status": "todo",
+          "priority": "none",
+          "due": "2026-12-18",
+          "start": "2026-12-16",
+          "assignee": "m1",
+          "labels": [],
+          "subtasks": [],
+          "attachments": [],
+          "deps": [],
+          "estimate": null,
+          "created": 1,
+          "updated": 1,
+          "order": 14,
+          "recur": null,
+          "fav": false,
+          "subject": "Economics"
+        },
+        {
+          "id": "readme-15",
+          "key": "REV-15",
+          "project": "p2",
+          "title": "Retry two graph questions",
+          "desc": "Synthetic project fixture only.",
+          "status": "todo",
+          "priority": "none",
+          "due": "2026-12-19",
+          "start": "2026-12-17",
+          "assignee": null,
+          "labels": [],
+          "subtasks": [],
+          "attachments": [],
+          "deps": [],
+          "estimate": null,
+          "created": 1,
+          "updated": 1,
+          "order": 15,
+          "recur": null,
+          "fav": false,
+          "subject": "Maths"
+        }
+      ],
+      "comments": [],
+      "activity": [],
+      "notifs": [],
+      "files": [],
+      "events": [],
+      "savedViews": [],
+      "recentSearches": [],
+      "sessions": [],
+      "invoices": [],
+      "tfa": false,
+      "notifPrefs": {
+        "email_mention": true,
+        "email_assign": true,
+        "email_digest": true,
+        "email_comment": false,
+        "push_mention": true,
+        "push_assign": true,
+        "push_comment": true,
+        "push_due": true,
+        "mention_all": true,
+        "assign_self": true
+      },
+      "schoolCalendarId": "p2",
+      "subjects": [
+        "Maths",
+        "Physics",
+        "Economics"
+      ],
+      "subjectColors": {
+        "Maths": "#7261ce",
+        "Physics": "#3789a4",
+        "Economics": "#2c896c"
+      },
+      "focus": {
+        "2026-12-16": [
+          "readme-3",
+          "readme-11"
+        ]
+      },
+      "topics": [
+        {
+          "id": "topic-0",
+          "subject": "Maths",
+          "title": "Quadratic graphs"
+        },
+        {
+          "id": "topic-1",
+          "subject": "Physics",
+          "title": "Series and parallel circuits"
+        },
+        {
+          "id": "topic-2",
+          "subject": "Economics",
+          "title": "Market failure"
+        }
+      ],
+      "confidence": {
+        "topic-0": 2,
+        "topic-1": 3,
+        "topic-2": 1
+      },
+      "revisionRetries": [
+        {
+          "id": "retry-1",
+          "subject": "Maths",
+          "mistake": "Dropped the minus sign when finding the vertex",
+          "action": "Redo two vertex questions and check the turning points by substitution.",
+          "retryDate": "2026-12-16"
+        },
+        {
+          "id": "retry-2",
+          "subject": "Physics",
+          "mistake": "Mixed up current and voltage in a parallel circuit",
+          "action": "Sketch two branches and label the current and voltage before calculating.",
+          "retryDate": "2026-12-13",
+          "retriedAt": "2026-12-14"
+        }
+      ],
+      "grades": [
+        {
+          "id": "mock-b",
+          "subject": "Maths",
+          "name": "Functions timed set B",
+          "score": 17,
+          "total": 20,
+          "topic": "Quadratic graphs",
+          "comparisonGroup": "Functions timed sets",
+          "date": "2026-12-15"
+        },
+        {
+          "id": "mock-a",
+          "subject": "Maths",
+          "name": "Functions timed set A",
+          "score": 15,
+          "total": 20,
+          "topic": "Quadratic graphs",
+          "comparisonGroup": "Functions timed sets",
+          "date": "2026-12-10"
+        },
+        {
+          "id": "circuit-a",
+          "subject": "Physics",
+          "name": "Circuits checkpoint",
+          "score": 18,
+          "total": 20,
+          "topic": "Series and parallel circuits",
+          "date": "2026-12-14"
+        }
+      ]
+    },
+    "inactive": {},
+    "views": {},
+    "prefs": {
+      "theme": "glass",
+      "motion": "reduce",
+      "homeLayout": "dashboard",
+      "dashboardLayout": {
+        "widgetsOrder": [
+          "upNext",
+          "tomorrowAlert",
+          "focus",
+          "tasks",
+          "lessons",
+          "openDays",
+          "deadlines",
+          "projects",
+          "nextAction"
+        ],
+        "widgetsHidden": [
+          "activity"
+        ],
+        "wide": []
+      }
+    },
+    "collapsed": {},
+    "savedAt": 1797417837964
+  },
+  "schoolRows": [
+    [
+      "2026-12-16",
+      "09:20",
+      "10:10",
+      "Maths",
+      "Room 204"
+    ],
+    [
+      "2026-12-16",
+      "11:00",
+      "11:50",
+      "Physics",
+      "Lab 2"
+    ],
+    [
+      "2026-12-16",
+      "13:30",
+      "14:20",
+      "Economics",
+      "Room 106"
+    ],
+    [
+      "2026-12-17",
+      "10:10",
+      "11:00",
+      "Maths",
+      "Room 204"
+    ]
+  ]
+}
