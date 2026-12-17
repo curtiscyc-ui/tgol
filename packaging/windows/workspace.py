@@ -12,16 +12,20 @@ from playwright.sync_api import expect, sync_playwright
 
 
 def wait_for_app(endpoint):
+    local = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+    status = "no response"
     deadline = time.monotonic() + 45
     while time.monotonic() < deadline:
         try:
-            with urllib.request.urlopen(endpoint + "/json/list", timeout=1) as response:
-                if any(t["url"].startswith("https://gr8r.invalid/") for t in json.load(response)):
+            with local.open(endpoint + "/json/list", timeout=1) as response:
+                targets = json.load(response)
+                status = f"DevTools responding with {len(targets)} targets but no TGOL document"
+                if any(t["url"].startswith("https://gr8r.invalid/") for t in targets):
                     return
-        except (OSError, ValueError):
-            pass
+        except (OSError, ValueError) as error:
+            status = str(error)
         time.sleep(0.2)
-    raise RuntimeError("TGOL did not load in WebView2 within 45 seconds")
+    raise RuntimeError(f"TGOL did not load in WebView2 within 45 seconds ({status})")
 
 
 def verify_save(database, title):

@@ -33,6 +33,42 @@ $stage = (New-Item -ItemType Directory -Path "$env:RUNNER_TEMP\tgol-$([guid]::Ne
 $portable = Join-Path $stage 'portable'
 Expand-Archive -LiteralPath $PortableZip -DestinationPath $portable
 
+# Find the top-level WinForms window even on a hidden, non-interactive CI desktop.
+Add-Type -TypeDefinition @'
+using System;
+using System.Runtime.InteropServices;
+public static class TGOLWindow {
+    [DllImport("user32.dll", CharSet=CharSet.Unicode)]
+    private static extern IntPtr FindWindow(string className, string windowName);
+    [DllImport("user32.dll")]
+    private static extern uint GetWindowThreadProcessId(IntPtr window, out uint pid);
+    public static bool BelongsTo(uint expected) {
+        uint actual;
+        var window = FindWindow(null, "the game of life");
+        return window != IntPtr.Zero && GetWindowThreadProcessId(window, out actual) != 0 && actual == expected;
+    }
+    [DllImport("user32.dll", CharSet=CharSet.Unicode)]
+    private static extern IntPtr FindWindowEx(IntPtr parent, IntPtr after, string type, string name);
+    [DllImport("user32.dll", CharSet=CharSet.Unicode)]
+    private static extern IntPtr SendMessageTimeout(IntPtr hwnd, uint msg, IntPtr size,
+        System.Text.StringBuilder text, uint flags, uint timeout, out IntPtr result);
+    public static string StartupError(uint expected) {
+        uint actual;
+        var dialog = FindWindow("#32770", "the game of life");
+        if (dialog == IntPtr.Zero || GetWindowThreadProcessId(dialog, out actual) == 0 || actual != expected)
+            return "no TGOL error dialog";
+        var item = IntPtr.Zero;
+        while ((item = FindWindowEx(dialog, item, "Static", null)) != IntPtr.Zero) {
+            var text = new System.Text.StringBuilder(512);
+            IntPtr result;
+            SendMessageTimeout(item, 13, (IntPtr)text.Capacity, text, 2, 500, out result);
+            if (text.Length > 0) return text.ToString();
+        }
+        return "TGOL error dialog with no text";
+    }
+}
+'@
+
 function Invoke-Installer([string]$File, [string]$Phase, [switch]$ExpectFailure) {
     $log = Join-Path $stage "$Phase.log"
     $arguments = '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART','/SP-',('/LOG="' + $log + '"')
@@ -79,15 +115,32 @@ function Test-Workspace([string]$Launch, [string]$Mode) {
     $socket.Start()
     $port = $socket.LocalEndpoint.Port
     $socket.Stop()
-    $env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS = "--remote-debugging-address=127.0.0.1 --remote-debugging-port=$port --no-proxy-server --disable-background-timer-throttling --disable-renderer-backgrounding --disable-backgrounding-occluded-windows"
-    Start-Process -FilePath $Launch -WindowStyle Hidden
+    $env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS = "--remote-debugging-address=127.0.0.1 --remote-debugging-port=$port --no-proxy-server --disable-gpu --disable-background-timer-throttling --disable-renderer-backgrounding --disable-backgrounding-occluded-windows"
+    $start = [Diagnostics.ProcessStartInfo]::new($Launch)
+    $start.UseShellExecute = ($Launch -eq $shortcut)
+    $start.WorkingDirectory = if ($start.UseShellExecute) { $program } else { $portable }
+    $start.WindowStyle = [Diagnostics.ProcessWindowStyle]::Hidden
+    if (!$start.UseShellExecute) {
+        $start.Environment['WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS'] = $env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS
+    }
+    $launched = [Diagnostics.Process]::Start($start)
     try {
         python -B "$PSScriptRoot\workspace.py" $port $Mode
-        if ($LASTEXITCODE) { throw "Workspace UI check failed: $Mode" }
+        if ($LASTEXITCODE) {
+            if ($launched -and $launched.HasExited) { Write-Host "Launch exited $($launched.ExitCode)" }
+            Write-Host "SQLite library=$(Test-Path "$env:WINDIR\System32\winsqlite3.dll") database=$(Test-Path "$workspace\workspace.sqlite") profile=$(Test-Path "$workspace\Profile")"
+            foreach ($app in Get-Process -Name 'the game of life' -ErrorAction SilentlyContinue) {
+                Write-Host "Window=$([TGOLWindow]::BelongsTo($app.Id)) $([TGOLWindow]::StartupError($app.Id))"
+                $children = @(Get-CimInstance Win32_Process -Filter "Name='msedgewebview2.exe' AND ParentProcessId=$($app.Id)")
+                Write-Host "WebView2 children=$($children.Count) requested DevTools port inherited=$([bool]($children.CommandLine -like "*--remote-debugging-port=$port*"))"
+            }
+            throw "Workspace UI check failed: $Mode"
+        }
         $process = Get-Process -Name 'the game of life'
         $expected = if ($Launch -eq $shortcut) { "$program\$exe" } else { "$portable\$exe" }
         if ($process.Count -ne 1 -or $process.Path -ne $expected) { throw 'Unexpected running application.' }
-        Write-Host "PASS launch via $Launch"
+        if (![TGOLWindow]::BelongsTo($process.Id)) { throw 'TGOL did not open its own top-level window.' }
+        Write-Host "PASS top-level TGOL window via $Launch"
     } finally {
         Remove-Item Env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS -ErrorAction SilentlyContinue
         foreach ($app in Get-Process -Name 'the game of life' -ErrorAction SilentlyContinue) {
@@ -101,19 +154,27 @@ function Test-Workspace([string]$Launch, [string]$Mode) {
     }
 }
 
-# Simulate a missing runtime and a failed Microsoft download without touching EdgeUpdate.
+# Simulate failure and recovery without touching EdgeUpdate. Only a pre-created
+# fixture key is writable by this mock. An absent key represents a failed download.
 # This extra installer is built in temporary storage only and must never be distributed.
+$fixtureKey = 'HKCU:\Software\TGOL-MissingRuntimeFixture'
+if (Test-Path -LiteralPath $fixtureKey) { throw 'Runtime fixture key already exists.' }
 $mock = Join-Path $stage 'MicrosoftEdgeWebview2Setup.exe'
 Set-Content -LiteralPath "$stage\mock.cs" -Value @'
 class Mock {
     static int Main(string[] args) {
-        return args.Length == 2 && args[0] == "/silent" && args[1] == "/install" ? 73 : 74;
+        if (args.Length != 2 || args[0] != "/silent" || args[1] != "/install") return 74;
+        using (var key = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(@"Software\TGOL-MissingRuntimeFixture", true)) {
+            if (key == null) return 73;
+            key.SetValue("pv", "1.2.3.4");
+            return 0;
+        }
     }
 }
 '@
 & "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /target:winexe "/out:$mock" "$stage\mock.cs"
 if ($LASTEXITCODE) { throw 'Could not build the prerequisite failure fixture.' }
-& $Compiler '/Q' "/DPayload=$portable" "/DBootstrapper=$mock" '/DRuntimeKey=Software\TGOL\MissingRuntimeFixture' "/O$stage" "$PSScriptRoot\setup.iss"
+& $Compiler '/Q' "/DPayload=$portable" "/DBootstrapper=$mock" '/DRuntimeKey=Software\TGOL-MissingRuntimeFixture' "/O$stage" "$PSScriptRoot\setup.iss"
 if ($LASTEXITCODE) { throw 'Could not compile the prerequisite fixture.' }
 Invoke-Installer "$stage\TGOL-Setup.exe" 'missing' -ExpectFailure
 $log = Get-Content -LiteralPath "$stage\missing.log" -Raw
@@ -122,6 +183,23 @@ if (!$log.Contains('TGOL: WebView2 installer returned 73.') -or !$log.Contains('
 }
 Assert-Uninstalled
 Write-Host 'PASS simulated missing runtime / failed download leaves no installation.'
+
+New-Item -Path $fixtureKey | Out-Null
+try {
+    New-ItemProperty -LiteralPath $fixtureKey -Name pv -PropertyType String -Value '0.0.0.0' | Out-Null
+    Invoke-Installer "$stage\TGOL-Setup.exe" 'recovery'
+    $log = Get-Content -LiteralPath "$stage\recovery.log" -Raw
+    if (!$log.Contains('TGOL: WebView2 installer returned 0.') -or
+        (Get-ItemPropertyValue -LiteralPath $fixtureKey -Name pv) -ne '1.2.3.4' -or
+        !(Test-Path -LiteralPath "$program\$exe")) {
+        throw 'Expected Setup to accept a valid runtime after the mock installation.'
+    }
+    Invoke-Installer "$program\unins000.exe" 'recovery-uninstall'
+    Assert-Uninstalled
+    Write-Host 'PASS simulated zero-version runtime triggers installation and successful recheck.'
+} finally {
+    Remove-Item -LiteralPath $fixtureKey
+}
 
 # First install also provisions WebView2 if this runner does not already have it.
 Install-AndCheck 'fresh'
