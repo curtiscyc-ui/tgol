@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.0-beta.4
+
+- The official stacked-checkmark TGOL logo is now used in the app, the Windows and macOS package icons, GitHub, and the launch film.
+- The beta stays personal and offline, with no account or sharing setup required.
+
 ## 0.1.0-beta.3
 
 The personal desktop beta is for planning your own projects, deadlines, and study offline.

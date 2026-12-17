@@ -74,6 +74,8 @@ if($git -and (Test-Path -LiteralPath (Join-Path $repo '.git'))){
 }
 $webSource=Get-WebSourceIdentity
 $nodeLock=Get-Content -Raw -LiteralPath $inputs['package-lock.json']|ConvertFrom-Json -AsHashtable
+$version=(Get-Content -Raw -LiteralPath (Join-Path $repo 'package.json')|ConvertFrom-Json).version
+if(!$version -or $version -ne $nodeLock.version -or $version -ne $nodeLock.packages[''].version){throw 'Package and lockfile versions disagree.'}
 $lucideDir=Join-Path $repo 'node_modules\lucide'
 $lucidePackage=Get-Content -Raw -LiteralPath (Join-Path $lucideDir 'package.json')|ConvertFrom-Json
 $lucideLicense=Get-Item -LiteralPath (Join-Path $lucideDir 'LICENSE') -ErrorAction Stop
@@ -126,7 +128,7 @@ try{
  $files=@(Get-ChildItem -LiteralPath $stage -File -Recurse|Sort-Object FullName|ForEach-Object {
   [ordered]@{path=$_.FullName.Substring($stage.Length+1).Replace('\','/');bytes=$_.Length;sha256=(Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256).Hash}
  })
- $manifest=[ordered]@{schemaVersion=1;app='the game of life';platform='windows-x64';flavor=$flavor;sourceBaseRevision=$baseRevision;node=$nodeVersion;npm=$npmVersion;webView2Sdk=$sdkVersion;
+ $manifest=[ordered]@{schemaVersion=1;app='the game of life';platform='windows-x64';version=$version;flavor=$flavor;sourceBaseRevision=$baseRevision;node=$nodeVersion;npm=$npmVersion;webView2Sdk=$sdkVersion;
   compilerSha256=(Get-FileHash -LiteralPath $csc -Algorithm SHA256).Hash;inputs=$inputHashes;
   webSource=$webSource;lucideVersion=$lucidePackage.version;upstreamLicenseCommit=$upstreamLicenseCommit;files=$files}
  $manifest|ConvertTo-Json -Depth 6|Set-Content -LiteralPath (Join-Path $stage 'manifest.json') -Encoding UTF8
