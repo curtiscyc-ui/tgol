@@ -10,7 +10,9 @@
 
 TGOL is an offline personal planner for Windows and Mac. See what needs attention on Home, switch between project views without duplicating tasks, and plan your study from the same workspace. The first beta is built for one person and doesn't require an account.
 
-[**Visit the website ↗**](https://tgol-launch.vercel.app/) · [**Get the app**](#get-the-app) · [**Set it up with a coding assistant**](#set-it-up-with-a-coding-assistant) · [**Make it yours**](#make-it-yours)
+**Download Beta 4** &nbsp; [**Windows x64**](https://github.com/curtiscyc-ui/tgol/releases/download/v0.1.0-beta.4.installers/TGOL-Setup.exe) · [**Mac (Apple silicon)**](https://github.com/curtiscyc-ui/tgol/releases/download/v0.1.0-beta.4.installers/TGOL-Apple-Silicon.dmg) · [**Mac (Intel)**](https://github.com/curtiscyc-ui/tgol/releases/download/v0.1.0-beta.4.installers/TGOL-Intel.dmg)
+
+[**Visit the website ↗**](https://tgol-launch.vercel.app/) · [**Installation help**](#get-the-app) · [**Set it up with a coding assistant**](#set-it-up-with-a-coding-assistant) · [**Make it yours**](#make-it-yours)
 
 <a href="https://tgol-launch.vercel.app/watch.html"><picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/readme/take-control.jpg"><img width="100%" src="https://tgol-launch.vercel.app/media/take-control-768.webp" alt="Watch the 25-second TGOL launch film with sound"></picture></a>
 
@@ -50,12 +52,14 @@ The **Mistake to retry** list keeps the follow-up specific: *Redo two quadratic 
 
 ## Get the app
 
-- **Windows x64:** Requires the Microsoft Edge WebView2 Runtime. Extract `TGOL-Windows-x64-portable.zip` into a folder of its own. Start `the game of life.exe`.
-- **Mac:** Download the arm64 ZIP for Apple silicon or the x64 ZIP for Intel. Use macOS 13 or newer. To build instead, see the [Mac quick start](MAC-START.md).
+Already using TGOL? Export a backup from **Settings → Backup & restore**, then quit the app before updating.
 
-Check [Releases](https://github.com/curtiscyc-ui/tgol/releases) for the beta ZIPs available to you. If you don't see a download, try the [desktop build from source](#set-it-up-with-a-coding-assistant). Windows portable builds are unsigned, and Mac builds are not notarized.
+- **Windows x64** — [Download TGOL Setup](https://github.com/curtiscyc-ui/tgol/releases/download/v0.1.0-beta.4.installers/TGOL-Setup.exe), open it and select **Install**. Select **Finish** to launch TGOL. You can reopen it from **Start → TGOL**. Stay online during setup if you need Microsoft WebView2.
+- **Mac, macOS 13 or later** — Download the [Apple silicon DMG](https://github.com/curtiscyc-ui/tgol/releases/download/v0.1.0-beta.4.installers/TGOL-Apple-Silicon.dmg) or [Intel DMG](https://github.com/curtiscyc-ui/tgol/releases/download/v0.1.0-beta.4.installers/TGOL-Intel.dmg). Open it, drag **The Game of Life** into **Applications** and open it from there. Check **Apple menu → About This Mac** for an Apple chip or Intel processor.
 
-On Windows, the source quick start opens a separate workspace from the portable EXE. Use **Settings → Backup & restore** if you want to transfer your data.
+These installers contain the same app as the [Beta 4 ZIPs](https://github.com/curtiscyc-ui/tgol/releases/tag/v0.1.0-beta.4). Windows Setup is unsigned and the Mac app isn’t notarized. Your system may show a warning or block the first launch. See the [release notes and SHA-256 checksums](https://github.com/curtiscyc-ui/tgol/releases/tag/v0.1.0-beta.4.installers).
+
+The Windows installer and portable app use the same workspace. The Windows source build uses a separate workspace. To move your data between them, use **Settings → Backup & restore**.
 
 Once the app opens, create a task in **Projects → My Board**, give it a deadline, and switch to **Calendar** to find it. To start studying, choose **New project → Study**. To try a workspace that is already filled out, use the [fictional demo workspace](#try-the-demo-workspace) in a separate profile.
 
@@ -67,19 +71,17 @@ Paste this into **Codex or Claude Code with access to your computer**, not an or
 Set up and open TGOL on this computer:
 https://github.com/curtiscyc-ui/tgol
 
-Detect my OS and use a new folder. If GitHub blocks access,
-ask me to sign in or provide the ZIP.
+Detect my OS and processor. Use the matching installer from
+https://github.com/curtiscyc-ui/tgol/releases/tag/v0.1.0-beta.4.installers
+and check its SHA-256 against the release before opening it.
 
-Windows: if available, use TGOL-Windows-x64-portable.zip from Releases,
-extract all files, and launch "the game of life.exe".
-If the download is unavailable, check for Node.js 24, then run
-npm ci, npm run build, and npm run desktop from the checkout.
+Windows x64: run TGOL-Setup.exe and open TGOL from Start.
+Mac: open the DMG, copy The Game of Life to Applications,
+and open it from there. See MAC-START.md for the source build.
 
-Mac: follow MAC-START.md. Check for Node.js 24, then run
-npm ci, npm run build, and npm run desktop from the checkout.
-
-Ask before installing missing system software. Verify that the
-desktop window opens. Don’t overwrite my workspace or publish anything.
+Ask before replacing an existing app or installing system software.
+Keep security protections on. Verify the desktop window opens.
+Don’t overwrite my workspace or publish anything.
 ```
 
 ## Make it yours

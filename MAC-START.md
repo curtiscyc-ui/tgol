@@ -1,8 +1,16 @@
 # Run TGOL on a Mac
 
-Follow these steps to build and open TGOL on your Mac.
+## Install Beta 4
 
-## Quick start
+Use macOS 13 or later. If TGOL is already installed, make a backup in **Settings → Backup & restore** and quit the app first.
+
+1. Open **Apple menu → About This Mac**. If you see an Apple chip, [download the Apple silicon DMG](https://github.com/curtiscyc-ui/tgol/releases/download/v0.1.0-beta.4.installers/TGOL-Apple-Silicon.dmg). If you see an Intel processor, [download the Intel DMG](https://github.com/curtiscyc-ui/tgol/releases/download/v0.1.0-beta.4.installers/TGOL-Intel.dmg).
+2. Open the DMG and drag **The Game of Life** to **Applications**.
+3. Eject the disk image and open **The Game of Life** from **Applications**.
+
+The app isn’t notarized, so macOS may warn you or block the first launch. [Release notes and SHA-256 checksums](https://github.com/curtiscyc-ui/tgol/releases/tag/v0.1.0-beta.4.installers) · [Original ZIPs](https://github.com/curtiscyc-ui/tgol/releases/tag/v0.1.0-beta.4)
+
+## Build from source
 
 1. Use macOS 13 (Ventura) or later on either Apple silicon or Intel. Install [Node.js 24](https://nodejs.org/en/download).
 2. From the GitHub repo, choose **Code → Download ZIP** and unzip it, or clone the repository with Git.
@@ -24,6 +32,6 @@ Portable backups can include personal task attachments and timetable data. Treat
 
 ## Preview status
 
-The first beta is an offline personal planner. Multiplayer is planned for a future update and isn't included in the beta. The release workflow tests packaged builds on Apple silicon and Intel. The Mac ZIPs are not notarized.
+The first beta is an offline personal planner. Multiplayer is planned for a future update and isn't included in the beta. The release workflow tests packaged builds on Apple silicon and Intel.
 
 Developers testing the separate, opt-in collaboration preview can follow the [Shared Projects testing guide](SHARED-TESTING.md).

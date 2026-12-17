@@ -57,6 +57,10 @@ jobs:
         run: |
           ./packaging/windows/build.ps1 -PortableZip $env:ZIP -OutputDir installers
           ./packaging/windows/test.ps1 -PortableZip $env:ZIP -Setup installers/TGOL-Setup.exe
+      - name: Exercise Install and Finish in the Windows wizard
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: ./packaging/windows/interactive.ps1 -PortableZip $env:ZIP -Setup installers/TGOL-Setup.exe
       - name: Verify the ZIP, mount the DMG, and launch from Applications
         if: runner.os == 'macOS'
         shell: bash

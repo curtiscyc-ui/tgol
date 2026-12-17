@@ -25,7 +25,7 @@ native/windows/TGOL.ico Windows executable icon
 native/macos/TGOL.icns  macOS bundle icon
 vite.config.js          Vite config, including the Lucide icon-subset plugin
 eslint.config.js        lint rules (ESLint flat config); formatting by Prettier (.prettierrc.json)
-.github/workflows/      manually triggered macOS packaging and smoke tests
+.github/workflows/      macOS packaging, installer builds and smoke tests
 src/
   main.js               entry: imports styles and modules, then boots the app
   styles/
@@ -67,6 +67,15 @@ Dependencies point downward:
   design-system menu and keeps the native element as the source of truth.
 - **Icons:** call `ic('name')` with any [Lucide](https://lucide.dev) icon name. The
   `virtual:icons` plugin bundles only the icons the source uses.
+
+## Test the Beta 4 installers
+
+Run **Actions → TGOL desktop installers → Run workflow**. Changes to the installer workflow or packaging scripts on `installers/**` branches run it automatically. Each job checks a pinned SHA-256 digest before unpacking the original personal beta. It retains the tested installer and checksum for seven days. Publishing is a separate step.
+
+- Windows x64 uses Inno Setup 6 and a Microsoft-signed WebView2 bootstrapper. The test exercises the Start menu shortcut, workspace retention and removal.
+- Apple silicon and Intel each use their own native runner. The Mac tests mount the disk image, check the Finder layout and app signature, copy the app to Applications, eject the image, and launch the installed copy with a fictional workspace.
+
+The install tests require disposable GitHub-hosted runners. They write to the runner’s applications folder or Start menu. For a new version, update the ZIP names, pinned digests, package versions and download links together.
 
 ## macOS build and tests
 
