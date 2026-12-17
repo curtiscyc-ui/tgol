@@ -10,9 +10,9 @@
 
 TGOL is an offline personal planner for Windows and Mac. See what needs attention on Home, switch between project views without duplicating tasks, and plan your study from the same workspace. The first beta is built for one person and doesn't require an account.
 
-[**Get the app**](#get-the-app) · [**Set it up with a coding assistant**](#set-it-up-with-a-coding-assistant) · [**Make it yours**](#make-it-yours)
+[**Visit the website ↗**](https://tgol-launch.vercel.app/) · [**Get the app**](#get-the-app) · [**Set it up with a coding assistant**](#set-it-up-with-a-coding-assistant) · [**Make it yours**](#make-it-yours)
 
-[![Watch the TGOL launch video](docs/readme/take-control.jpg)](docs/readme/take-control.mp4)
+<a href="https://tgol-launch.vercel.app/watch.html"><picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/readme/take-control.jpg"><img width="100%" src="https://tgol-launch.vercel.app/media/take-control-768.webp" alt="Watch the 25-second TGOL launch film with sound"></picture></a>
 
 <a href="docs/readme/dashboard.png"><img width="100%" src="docs/readme/dashboard.png" alt="TGOL Dashboard with the next class, tomorrow’s deadline, today’s focus, project progress, and the app-open heatmap"></a>
 
