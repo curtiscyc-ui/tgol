@@ -1,0 +1,74 @@
+name: TGOL desktop installers
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ['installers/**']
+    paths:
+      - '.github/workflows/tgol-installers.yml'
+      - 'packaging/**'
+
+# Installer tests use disposable, native GitHub-hosted desktops. These jobs have
+# no release credentials. Only the exact files that pass the checks are retained.
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Install and launch on ${{ matrix.label }}
+    timeout-minutes: 18
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - label: Windows x64
+            runner: windows-2025
+            platform: windows-x64
+            zip: TGOL-Windows-x64-portable.zip
+          - label: Apple silicon
+            runner: macos-15
+            platform: arm64
+            zip: TGOL-macOS-arm64-beta.zip
+          - label: Intel Mac
+            runner: macos-15-intel
+            platform: x64
+            zip: TGOL-macOS-x64-beta.zip
+    runs-on: ${{ matrix.runner }}
+    env:
+      ARCH: ${{ matrix.platform }}
+      ZIP: ${{ matrix.zip }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.13'
+      - name: Fetch the published Beta 4 app
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --location --retry 3 \
+            "https://github.com/curtiscyc-ui/tgol/releases/download/v0.1.0-beta.4/$ZIP" -o "$ZIP"
+          python -m pip install playwright==1.62.0
+      - name: Verify the ZIP, build Setup, and exercise the Start menu shortcut
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          ./packaging/windows/build.ps1 -PortableZip $env:ZIP -OutputDir installers
+          ./packaging/windows/test.ps1 -PortableZip $env:ZIP -Setup installers/TGOL-Setup.exe
+      - name: Verify the ZIP, mount the DMG, and launch from Applications
+        if: runner.os == 'macOS'
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m pip install dmgbuild==1.6.5
+          python -B packaging/macos/build.py "$ARCH" "$ZIP" installers
+      - name: Retain the tested installer and its SHA-256 checksum
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: TGOL-installer-${{ matrix.platform }}
+          path: installers/
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
