@@ -458,7 +458,7 @@ ops.eventRemove = el => {
   render();
   dialog(
     row.code ? 'Hide this lesson?' : 'Remove event?',
-    esc(row.title) + ' · ' + esc(row.date) + (row.code ? '<p>Only this occurrence will be hidden in Gr8r. Restore it from Hidden lessons.</p>' : ''),
+    esc(row.title) + ' · ' + esc(row.date) + (row.code ? '<p>Only this occurrence will be hidden in TGOL. Restore it from Hidden lessons.</p>' : ''),
     () =>
       mutate(() => {
         if (row.code) (D().hiddenLessons ??= {})[id] = row.date + ' · ' + row.time + ' ' + row.title;

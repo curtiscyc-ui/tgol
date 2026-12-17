@@ -255,6 +255,7 @@ function createWindow() {
   allowClose = false;
   win = new BrowserWindow({
     title: 'TGOL Desktop',
+    icon: path.join(app.getAppPath(), 'dist', 'brand', 'tgol-icon.png'),
     width: 1280,
     height: 810,
     minWidth: 530,
@@ -325,7 +326,7 @@ else {
         const { hostname, pathname } = new URL(request.url);
         const match = pathname === '/' ? '/index.html' : pathname;
         const ext = path.extname(match);
-        if (request.method !== 'GET' || hostname !== 'app' || !/^\/(?:assets\/)?[A-Za-z0-9._-]+$/.test(match) || !MIME.has(ext))
+        if (request.method !== 'GET' || hostname !== 'app' || !/^\/(?:(?:assets|brand)\/)?[A-Za-z0-9._-]+$/.test(match) || !MIME.has(ext))
           return new Response(null, { status: 404 });
         try {
           const file = fs.realpathSync(path.join(dist, match.slice(1)));
@@ -353,6 +354,7 @@ else {
         if (!allowed(event) || typeof raw !== 'string' || raw.length > MAX_MESSAGE || Buffer.byteLength(raw) > MAX_MESSAGE) return;
         void operate(raw);
       });
+      if (process.platform === 'darwin' && !app.isPackaged) app.dock.setIcon(path.join(dist, 'brand', 'tgol-icon.png'));
       nativeMenu();
       createWindow();
     })

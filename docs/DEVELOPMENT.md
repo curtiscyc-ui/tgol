@@ -19,7 +19,10 @@ npm run format    # Prettier
 
 ```
 index.html              HTML entry; loads src/main.js
-public/favicon.svg      brand mark
+public/brand/           official TGOL mark and light/dark wordmarks
+public/favicon.png      compact 64px mark
+native/windows/TGOL.ico Windows executable icon
+native/macos/TGOL.icns  macOS bundle icon
 vite.config.js          Vite config, including the Lucide icon-subset plugin
 eslint.config.js        lint rules (ESLint flat config); formatting by Prettier (.prettierrc.json)
 .github/workflows/      manually triggered macOS packaging and smoke tests

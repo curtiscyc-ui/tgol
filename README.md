@@ -1,3 +1,10 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="public/brand/tgol-logo-dark.png">
+    <img src="public/brand/tgol-logo.png" alt="TGOL" width="240">
+  </picture>
+</p>
+
 <h1 align="center">The Game of Life</h1>
 <p align="center"><strong>Your projects, deadlines, and study plans in one desktop workspace.</strong></p>
 

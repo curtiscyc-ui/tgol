@@ -32,7 +32,7 @@ $locked=[ordered]@{
 foreach($rel in $locked.Keys){
  if((Get-FileHash -LiteralPath (Join-Path $sdk $rel) -Algorithm SHA256).Hash -ne $locked[$rel]){throw "Incorrect WebView2 $sdkVersion x64 input: $rel"}
 }
-$inputs=[ordered]@{'Studio.cs'=(Join-Path $native 'Studio.cs'); 'LocalStore.cs'=(Join-Path $native 'LocalStore.cs'); 'Gr8r.ico'=(Join-Path $native 'Gr8r.ico'); 'package-lock.json'=(Join-Path $repo 'package-lock.json'); 'Upstream-LICENSE.txt'=(Join-Path $repo 'Upstream-LICENSE.txt')}
+$inputs=[ordered]@{'Studio.cs'=(Join-Path $native 'Studio.cs'); 'LocalStore.cs'=(Join-Path $native 'LocalStore.cs'); 'TGOL.ico'=(Join-Path $native 'TGOL.ico'); 'package-lock.json'=(Join-Path $repo 'package-lock.json'); 'Upstream-LICENSE.txt'=(Join-Path $repo 'Upstream-LICENSE.txt')}
 $inputHashes=@($inputs.Keys | ForEach-Object {[ordered]@{path=$_;sha256=(Get-FileHash -LiteralPath $inputs[$_] -Algorithm SHA256).Hash}})
 $upstreamLicenseCommit='b432d9e660c9e2431d7189985fc0c64df5616ea1'
 $upstreamLicenseHash='0B5C4BE6653427FE4BDD50FC6F2B42E15439047D4D4F0AD441B1D51F02DAE790'
@@ -113,7 +113,7 @@ try{
  if(!$links.Count){throw 'Built entry point contains no assets.'}
  foreach($rel in $links){if(!(Test-Path -LiteralPath (Join-Path $dist $rel) -PathType Leaf)){throw "Missing build asset: $rel"}}
  $exe=Join-Path $stage 'the game of life.exe'
- $argsCsc=@('/nologo','/target:winexe','/platform:x64','/optimize+',"/out:$exe",('/win32icon:'+$inputs['Gr8r.ico']),
+ $argsCsc=@('/nologo','/target:winexe','/platform:x64','/optimize+',"/out:$exe",('/win32icon:'+$inputs['TGOL.ico']),
   '/reference:System.Drawing.dll','/reference:System.Windows.Forms.dll','/reference:System.Web.Extensions.dll',
   ('/reference:'+(Join-Path $stage 'Microsoft.Web.WebView2.Core.dll')),('/reference:'+(Join-Path $stage 'Microsoft.Web.WebView2.WinForms.dll')),
   $inputs['Studio.cs'],$inputs['LocalStore.cs'])

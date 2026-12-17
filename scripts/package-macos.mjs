@@ -3,7 +3,7 @@
 import { createHash } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 import console from 'node:console';
-import { createReadStream, createWriteStream } from 'node:fs';
+import { createReadStream, createWriteStream, readFileSync } from 'node:fs';
 import { copyFile, cp, lstat, mkdir, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
@@ -19,6 +19,8 @@ const runtimeDigests = {
 };
 const root = fileURLToPath(new URL('../', import.meta.url));
 const title = 'The Game of Life';
+const iconFile = 'TGOL.icns';
+const iconSource = join(root, 'native', 'macos', iconFile);
 const desktopFiles = ['main.cjs', 'preload.cjs', 'storage.cjs', 'invite-link.cjs'];
 const inviteScheme = handoff.INVITE_SCHEME;
 const sharingFixture = process.env.VITE_TGOL_ENABLE_SHARING === 'true';
@@ -50,6 +52,9 @@ function checkApp(app, arch) {
   const architectures = run('/usr/bin/lipo', ['-archs', executable], { capture: true });
   if (architectures !== (arch === 'x64' ? 'x86_64' : 'arm64')) throw new Error('Packaged executable has the wrong architecture: ' + architectures);
   const plist = join(app, 'Contents', 'Info.plist');
+  const icon = run('/usr/bin/plutil', ['-extract', 'CFBundleIconFile', 'raw', '-o', '-', plist], { capture: true });
+  if (icon !== iconFile || !readFileSync(join(app, 'Contents', 'Resources', iconFile)).equals(readFileSync(iconSource)))
+    throw new Error('Packaged TGOL icon is missing or incorrect.');
   if (sharingFixture) {
     const scheme = run('/usr/bin/plutil', ['-extract', 'CFBundleURLTypes.0.CFBundleURLSchemes.0', 'raw', '-o', '-', plist], { capture: true });
     if (scheme !== inviteScheme) throw new Error('Sharing fixture app is missing the invite link scheme.');
@@ -82,7 +87,13 @@ async function main() {
     const app = join(runtime, 'Electron.app');
     const resources = join(app, 'Contents', 'Resources');
     const plist = join(app, 'Contents', 'Info.plist');
-    for (const [key, value] of Object.entries({ CFBundleName: title, CFBundleDisplayName: title, CFBundleIdentifier: 'io.tgol.privatealpha' }))
+    await copyFile(iconSource, join(resources, iconFile));
+    for (const [key, value] of Object.entries({
+      CFBundleIconFile: iconFile,
+      CFBundleName: title,
+      CFBundleDisplayName: title,
+      CFBundleIdentifier: 'io.tgol.privatealpha',
+    }))
       run('/usr/bin/plutil', ['-replace', key, '-string', value, plist]);
     if (sharingFixture)
       run('/usr/bin/plutil', [
