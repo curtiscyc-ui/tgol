@@ -115,16 +115,27 @@ function Test-Workspace([string]$Launch, [string]$Mode) {
     $socket.Start()
     $port = $socket.LocalEndpoint.Port
     $socket.Stop()
-    $env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS = "--remote-debugging-address=127.0.0.1 --remote-debugging-port=$port --no-proxy-server --disable-gpu --disable-background-timer-throttling --disable-renderer-backgrounding --disable-backgrounding-occluded-windows"
-    $start = [Diagnostics.ProcessStartInfo]::new($Launch)
-    $start.UseShellExecute = ($Launch -eq $shortcut)
-    $start.WorkingDirectory = if ($start.UseShellExecute) { $program } else { $portable }
-    $start.WindowStyle = [Diagnostics.ProcessWindowStyle]::Hidden
-    if (!$start.UseShellExecute) {
-        $start.Environment['WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS'] = $env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS
+    # WebView2 150+ ignores environment overrides on elevated test runners.
+    # https://github.com/MicrosoftEdge/WebView2Feedback/issues/5645
+    if ($env:RUNNER_ENVIRONMENT -ne 'github-hosted' -or $env:GITHUB_ACTIONS -ne 'true' -or
+        $exe -ne 'the game of life.exe' -or $env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS) {
+        throw 'Requires a disposable hosted runner with no browser argument overrides.'
     }
-    $launched = [Diagnostics.Process]::Start($start)
+    $arguments = "--remote-debugging-address=127.0.0.1 --remote-debugging-port=$port --disable-background-timer-throttling --disable-renderer-backgrounding --disable-backgrounding-occluded-windows"
+    $keyPath = 'SOFTWARE\Policies\Microsoft\Edge\WebView2\AdditionalBrowserArguments'
+    $policy = [Microsoft.Win32.Registry]::LocalMachine.OpenSubKey($keyPath, $true)
+    $createdKey = !$policy
+    if ($createdKey) { $policy = [Microsoft.Win32.Registry]::LocalMachine.CreateSubKey($keyPath) }
+    $written = $false
     try {
+        if ($policy.GetValueNames() -contains $exe) { throw 'A TGOL WebView2 policy already exists.' }
+        $policy.SetValue($exe, $arguments, [Microsoft.Win32.RegistryValueKind]::String)
+        $written = $true
+        $start = [Diagnostics.ProcessStartInfo]::new($Launch)
+        $start.UseShellExecute = ($Launch -eq $shortcut)
+        $start.WorkingDirectory = if ($start.UseShellExecute) { $program } else { $portable }
+        $start.WindowStyle = [Diagnostics.ProcessWindowStyle]::Hidden
+        $launched = [Diagnostics.Process]::Start($start)
         python -B "$PSScriptRoot\workspace.py" $port $Mode
         if ($LASTEXITCODE) {
             if ($launched -and $launched.HasExited) { Write-Host "Launch exited $($launched.ExitCode)" }
@@ -142,7 +153,10 @@ function Test-Workspace([string]$Launch, [string]$Mode) {
         if (![TGOLWindow]::BelongsTo($process.Id)) { throw 'TGOL did not open its own top-level window.' }
         Write-Host "PASS top-level TGOL window via $Launch"
     } finally {
-        Remove-Item Env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS -ErrorAction SilentlyContinue
+        if ($written -and $policy.GetValue($exe) -eq $arguments) { $policy.DeleteValue($exe) }
+        $removeKey = $createdKey -and !$policy.ValueCount -and !$policy.SubKeyCount
+        $policy.Dispose()
+        if ($removeKey) { [Microsoft.Win32.Registry]::LocalMachine.DeleteSubKey($keyPath, $false) }
         foreach ($app in Get-Process -Name 'the game of life' -ErrorAction SilentlyContinue) {
             if ($app.Path -in @("$program\$exe", "$portable\$exe")) {
                 [void]$app.CloseMainWindow()
