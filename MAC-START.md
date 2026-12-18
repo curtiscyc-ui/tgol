@@ -1,14 +1,14 @@
 # Run TGOL on a Mac
 
-## Install Beta 4
+## Install Beta 5
 
 Use macOS 13 or later. If TGOL is already installed, make a backup in **Settings → Backup & restore** and quit the app first.
 
-1. Open **Apple menu → About This Mac**. If you see an Apple chip, [download the Apple silicon DMG](https://github.com/curtiscyc-ui/tgol/releases/download/v0.1.0-beta.4.installers/TGOL-Apple-Silicon.dmg). If you see an Intel processor, [download the Intel DMG](https://github.com/curtiscyc-ui/tgol/releases/download/v0.1.0-beta.4.installers/TGOL-Intel.dmg).
+1. Open **Apple menu → About This Mac**. If you see an Apple chip, [download the Apple silicon DMG](https://github.com/curtiscyc-ui/tgol/releases/download/v0.1.0-beta.5/TGOL-Apple-Silicon.dmg). If you see an Intel processor, [download the Intel DMG](https://github.com/curtiscyc-ui/tgol/releases/download/v0.1.0-beta.5/TGOL-Intel.dmg).
 2. Open the DMG and drag **The Game of Life** to **Applications**.
 3. Eject the disk image and open **The Game of Life** from **Applications**.
 
-The app isn’t notarized, so macOS may warn you or block the first launch. [Release notes and SHA-256 checksums](https://github.com/curtiscyc-ui/tgol/releases/tag/v0.1.0-beta.4.installers) · [Original ZIPs](https://github.com/curtiscyc-ui/tgol/releases/tag/v0.1.0-beta.4)
+The app isn’t notarized, so macOS may warn you or block the first launch. [Beta 5 notes, ZIPs and SHA-256 checksums](https://github.com/curtiscyc-ui/tgol/releases/tag/v0.1.0-beta.5) · [Beta 4 ZIPs](https://github.com/curtiscyc-ui/tgol/releases/tag/v0.1.0-beta.4)
 
 ## Build from source
 

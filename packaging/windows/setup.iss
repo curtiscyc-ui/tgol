@@ -6,10 +6,10 @@
 [Setup]
 AppId=TGOL.Desktop
 AppName=TGOL
-AppVersion=0.1.0-beta.4
+AppVersion=0.1.0-beta.5
 AppPublisher=TGOL
 AppPublisherURL=https://github.com/curtiscyc-ui/tgol
-VersionInfoVersion=0.1.0.4
+VersionInfoVersion=0.1.0.5
 VersionInfoDescription=TGOL Setup
 VersionInfoProductName=the game of life
 SetupIconFile=..\..\native\windows\TGOL.ico

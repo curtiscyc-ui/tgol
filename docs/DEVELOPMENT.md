@@ -68,14 +68,14 @@ Dependencies point downward:
 - **Icons:** call `ic('name')` with any [Lucide](https://lucide.dev) icon name. The
   `virtual:icons` plugin bundles only the icons the source uses.
 
-## Test the Beta 4 installers
+## Test the Beta 5 installers
 
-Run **Actions → TGOL desktop installers → Run workflow**. Changes to the installer workflow or packaging scripts on `installers/**` branches run it automatically. Each job checks a pinned SHA-256 digest before unpacking the original personal beta. It retains the tested installer and checksum for seven days. Publishing is a separate step.
+Run **Actions → TGOL desktop installers → Run workflow**. Packaging and app changes on `installers/**` branches also trigger it. Each job builds a personal app from the checked-out source. The pinned Beta 4 downloads seed a fictional workspace with active and archived tasks. Each installed Beta 5 app must reopen that workspace, restore the archived task with the command palette and retain sidebar preferences after a restart.
 
-- Windows x64 uses Inno Setup 6 and a Microsoft-signed WebView2 bootstrapper. The test exercises the Start menu shortcut, workspace retention and removal.
-- Apple silicon and Intel each use their own native runner. The Mac tests mount the disk image, check the Finder layout and app signature, copy the app to Applications, eject the image, and launch the installed copy with a fictional workspace.
+- Windows x64 uses Inno Setup 6 and a Microsoft-signed WebView2 bootstrapper. Tests cover a fresh install, a Beta 4 upgrade, the Start menu shortcut, reinstallation, removal and the wizard’s Finish action.
+- Apple silicon and Intel each use their own native runner. Tests mount the image, check its Finder layout and app signature, copy the bundle to Applications, eject the image and launch the installed copy.
 
-The install tests require disposable GitHub-hosted runners. They write to the runner’s applications folder or Start menu. For a new version, update the ZIP names, pinned digests, package versions and download links together.
+These tests write to the disposable GitHub-hosted runner’s applications folder or Start menu. Successful jobs retain installers, portable ZIPs and SHA-256 checksums for seven days. Publishing is separate. For each release, update the package versions, upgrade fixtures, expected checksums and download links together.
 
 ## macOS build and tests
 

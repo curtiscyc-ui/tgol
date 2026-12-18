@@ -10,7 +10,7 @@
 
 TGOL is an offline personal planner for Windows and Mac. See what needs attention on Home, switch between project views without duplicating tasks, and plan your study from the same workspace. The first beta is built for one person and doesn't require an account.
 
-**Download Beta 4** &nbsp; [**Windows x64**](https://github.com/curtiscyc-ui/tgol/releases/download/v0.1.0-beta.4.installers/TGOL-Setup.exe) · [**Mac (Apple silicon)**](https://github.com/curtiscyc-ui/tgol/releases/download/v0.1.0-beta.4.installers/TGOL-Apple-Silicon.dmg) · [**Mac (Intel)**](https://github.com/curtiscyc-ui/tgol/releases/download/v0.1.0-beta.4.installers/TGOL-Intel.dmg)
+**Download Beta 5** &nbsp; [**Windows x64**](https://github.com/curtiscyc-ui/tgol/releases/download/v0.1.0-beta.5/TGOL-Setup.exe) · [**Mac (Apple silicon)**](https://github.com/curtiscyc-ui/tgol/releases/download/v0.1.0-beta.5/TGOL-Apple-Silicon.dmg) · [**Mac (Intel)**](https://github.com/curtiscyc-ui/tgol/releases/download/v0.1.0-beta.5/TGOL-Intel.dmg)
 
 [**Visit the website ↗**](https://tgol-launch.vercel.app/) · [**Installation help**](#get-the-app) · [**Set it up with a coding assistant**](#set-it-up-with-a-coding-assistant) · [**Make it yours**](#make-it-yours)
 
@@ -54,10 +54,10 @@ The **Mistake to retry** list keeps the follow-up specific: *Redo two quadratic 
 
 Already using TGOL? Export a backup from **Settings → Backup & restore**, then quit the app before updating.
 
-- **Windows x64** — [Download TGOL Setup](https://github.com/curtiscyc-ui/tgol/releases/download/v0.1.0-beta.4.installers/TGOL-Setup.exe), open it and select **Install**. Select **Finish** to launch TGOL. You can reopen it from **Start → TGOL**. Stay online during setup if you need Microsoft WebView2.
-- **Mac, macOS 13 or later** — Download the [Apple silicon DMG](https://github.com/curtiscyc-ui/tgol/releases/download/v0.1.0-beta.4.installers/TGOL-Apple-Silicon.dmg) or [Intel DMG](https://github.com/curtiscyc-ui/tgol/releases/download/v0.1.0-beta.4.installers/TGOL-Intel.dmg). Open it, drag **The Game of Life** into **Applications** and open it from there. Check **Apple menu → About This Mac** for an Apple chip or Intel processor.
+- **Windows x64** — [Download TGOL Setup](https://github.com/curtiscyc-ui/tgol/releases/download/v0.1.0-beta.5/TGOL-Setup.exe), open it and select **Install**. Select **Finish** to launch TGOL. You can reopen it from **Start → TGOL**. Stay online during setup if you need Microsoft WebView2.
+- **Mac, macOS 13 or later** — Download the [Apple silicon DMG](https://github.com/curtiscyc-ui/tgol/releases/download/v0.1.0-beta.5/TGOL-Apple-Silicon.dmg) or [Intel DMG](https://github.com/curtiscyc-ui/tgol/releases/download/v0.1.0-beta.5/TGOL-Intel.dmg). Open it, drag **The Game of Life** into **Applications** and open it from there. Check **Apple menu → About This Mac** for an Apple chip or Intel processor.
 
-These installers contain the same app as the [Beta 4 ZIPs](https://github.com/curtiscyc-ui/tgol/releases/tag/v0.1.0-beta.4). Windows Setup is unsigned and the Mac app isn’t notarized. Your system may show a warning or block the first launch. See the [release notes and SHA-256 checksums](https://github.com/curtiscyc-ui/tgol/releases/tag/v0.1.0-beta.4.installers).
+Windows Setup is unsigned and the Mac app isn’t notarized. Your system may show a warning or block the first launch. See the [Beta 5 notes, portable ZIPs and SHA-256 checksums](https://github.com/curtiscyc-ui/tgol/releases/tag/v0.1.0-beta.5).
 
 The Windows installer and portable app use the same workspace. The Windows source build uses a separate workspace. To move your data between them, use **Settings → Backup & restore**.
 
@@ -72,7 +72,7 @@ Set up and open TGOL on this computer:
 https://github.com/curtiscyc-ui/tgol
 
 Detect my OS and processor. Use the matching installer from
-https://github.com/curtiscyc-ui/tgol/releases/tag/v0.1.0-beta.4.installers
+https://github.com/curtiscyc-ui/tgol/releases/tag/v0.1.0-beta.5
 and check its SHA-256 against the release before opening it.
 
 Windows x64: run TGOL-Setup.exe and open TGOL from Start.
@@ -85,6 +85,10 @@ Don’t overwrite my workspace or publish anything.
 ```
 
 ## Make it yours
+
+Choose **Edit sidebar** to preview **List**, **Large icons** or **Covers** for your projects. Pick **Plain**, **Color** or **Blocks** for the navigation icons and the footer separately. In **Settings → Appearance**, choose **Default** or **Raised** for card depth.
+
+Looking for archived work? Press **Ctrl+K**, then choose **Go to Archive** to view or restore it.
 
 Have a checkout? Start with one change and rebuild from source to see it in the desktop app. The portable Windows ZIP won’t pick up changes made in your checkout automatically.
 

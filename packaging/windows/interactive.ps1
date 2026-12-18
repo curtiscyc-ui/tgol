@@ -15,7 +15,7 @@ if ((Test-Path -LiteralPath $folder) -or (Test-Path -LiteralPath $shortcut) -or
     (Test-Path -LiteralPath $registration) -or (Get-Process -Name 'the game of life','Gr8r Studio' -ErrorAction SilentlyContinue)) {
     throw 'Unexpected installed or running copy of TGOL.'
 }
-if ((Get-FileHash -LiteralPath $PortableZip).Hash -ne 'a94bdadd59e90672ede8bbc2dfab74d2130223c0e57132f89fbd36cbe0e9e4ab' -or
+if ((Get-Content -LiteralPath "$PortableZip.sha256" -Raw).Trim() -ne "$((Get-FileHash -LiteralPath $PortableZip).Hash)  $(Split-Path -Leaf $PortableZip)" -or
     (Get-Content -LiteralPath "$Setup.sha256" -Raw).Trim() -ne "$((Get-FileHash -LiteralPath $Setup).Hash)  TGOL-Setup.exe") {
     throw 'Input hashes do not match.'
 }
@@ -74,7 +74,7 @@ do {
 if ($app.Path -ne "$folder\$exe" -or (Get-FileHash -LiteralPath $app.Path).Hash -ne $expected) {
     throw 'Finish launched the wrong application.'
 }
-Write-Host 'PASS Finish opened a TGOL window from the exact Beta 4 executable.'
+Write-Host 'PASS Finish opened a TGOL window from the exact Beta 5 executable.'
 [void]$app.CloseMainWindow()
 if (!$app.WaitForExit(10000)) { throw 'TGOL did not close.' }
 $uninstall = Start-Process -FilePath "$folder\unins000.exe" -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART' -WindowStyle Hidden -Wait -PassThru

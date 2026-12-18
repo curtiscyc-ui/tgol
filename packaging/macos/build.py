@@ -1,4 +1,4 @@
-"""Wrap an unchanged TGOL beta.4 ZIP and test it on a native GitHub-hosted Mac."""
+"""Package a new TGOL build and test a Beta 4 workspace upgrade on a native GitHub-hosted Mac."""
 import argparse
 from contextlib import contextmanager
 from hashlib import file_digest
@@ -27,7 +27,7 @@ def sha256(path):
         return file_digest(stream, "sha256").hexdigest()
 
 
-def check_bundle(app, machine):
+def check_bundle(app, machine, version="0.1.0-beta.5"):
     contents = app / "Contents"
     info = plistlib.loads((contents / "Info.plist").read_bytes())
     resources = contents / "Resources"
@@ -36,7 +36,7 @@ def check_bundle(app, machine):
             info["CFBundleExecutable"] != "Electron" or
             info["CFBundleDisplayName"] != NAME.removesuffix(".app") or
             info["CFBundleIconFile"] != "TGOL.icns" or "CFBundleURLTypes" in info or
-            package["version"] != "0.1.0-beta.4" or package["main"] != "desktop/main.cjs"):
+            package["version"] != version or package["main"] != "desktop/main.cjs"):
         raise RuntimeError(f"Unexpected TGOL bundle: {app}")
     if sha256(resources / "TGOL.icns") != sha256(HERE.parents[1] / "native/macos/TGOL.icns"):
         raise RuntimeError("Missing or changed TGOL icon")
@@ -131,9 +131,12 @@ def main():
     parser.add_argument("arch", choices=RELEASE)
     parser.add_argument("zip", type=Path)
     parser.add_argument("output", type=Path)
+    parser.add_argument("--previous", type=Path, required=True)
     args = parser.parse_args()
     machine, label, pin = RELEASE[args.arch]
-    if sha256(args.zip) != pin:
+    if args.zip.with_name("SHA256SUMS.txt").read_text().split() != [sha256(args.zip), args.zip.name]:
+        raise SystemExit("New Mac package checksum mismatch")
+    if sha256(args.previous) != pin:
         raise SystemExit(f"Expected the original v0.1.0-beta.4 {args.arch} ZIP")
     if (sys.platform != "darwin" or platform.machine() != machine or
             os.getenv("RUNNER_ARCH") != args.arch.upper() or
@@ -152,7 +155,11 @@ def main():
         check_bundle(app, machine)
         expected = manifest(app)
         make_image(image, app, label)
-        verify_install(app, lambda: install_from_image(image, machine, expected))
+        previous = stage / "previous"
+        previous.mkdir()
+        subprocess.run(["/usr/bin/ditto", "-x", "-k", args.previous.resolve(), previous], check=True)
+        check_bundle(previous / NAME, machine, "0.1.0-beta.4")
+        verify_install(previous / NAME, lambda: install_from_image(image, machine, expected))
 
         # Never replace an existing artifact. Emit files only after all checks pass.
         args.output.mkdir(parents=True, exist_ok=True)

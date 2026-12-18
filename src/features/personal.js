@@ -1,3 +1,4 @@
+import { SHARING_ENABLED } from '../core/shared-feature.js';
 import { gradeComparisons, gradePercent } from '../core/grade-comparisons.js';
 import { moveTaskStatus, statusState } from '../core/completion.js';
 import { guideStep } from './guide.js';
@@ -1147,7 +1148,7 @@ function paintArt() {
     }
   }
 }
-// These two entry points stay pinned above the customizable navigation.
+// Home stays above the customizable navigation.
 const navNames = {
   inbox: 'Inbox',
   mytasks: 'My Tasks',
@@ -1155,6 +1156,7 @@ const navNames = {
   notifications: 'Notifications',
   overview: 'Overview',
   projects: 'Projects',
+  ...(SHARING_ENABLED ? { shared: 'Shared Projects' } : {}),
   tasks: 'Tasks',
   calendar: 'Calendar',
   timeline: 'Timeline',
@@ -1205,12 +1207,42 @@ function isWide(id) {
   if (expandedHome()) return layoutPrefs('widgets').wide.includes(id);
   return id === 'tasks' && !S.prefs.widgetsOrder?.includes('tomorrowAlert') ? true : S.prefs.wide?.includes(id);
 }
+const navStyles = ['Plain', 'Color', 'Blocks'];
+const projectViews = ['list', 'tiles', 'covers'];
+const selectedStyle = (choices, value) => Math.max(0, choices.indexOf(value));
+const iconStyle = value => navStyles[selectedStyle(navStyles, value)].toLowerCase();
+
+function sidebarAppearance() {
+  const nav = selectedStyle(navStyles, S.prefs.sidebarNavIconStyle);
+  const footer = selectedStyle(navStyles, S.prefs.sidebarFooterIconStyle);
+  const project = selectedStyle(projectViews, S.prefs.sidebarProjectView);
+  const choice = (name, label, values, selected) =>
+    `<fieldset class="side-style-choice"><legend>${label}</legend><div class="side-segments">${values
+      .map((value, i) => `<label><input class="side-segment-input" type="radio" name="${name}" value="${i}" ${i === selected ? 'checked' : ''}><span>${value}</span></label>`)
+      .join('')}</div></fieldset>`;
+  const sample = (key, glyph, label) =>
+    `<span data-r="${key}"><span class="nav-glyph">${ic(glyph, 15)}</span>${label}</span>`;
+  return `<section class="side-appearance" aria-label="Sidebar appearance">
+    <div class="side-heading"><strong>Appearance</strong><small>Live preview</small></div>
+    ${choice('sidebarNavIconStyle', 'Navigation icons', navStyles, nav)}
+    ${choice('sidebarFooterIconStyle', 'Footer icons', navStyles, footer)}
+    ${choice('sidebarProjectView', 'Project display', ['List', 'Large icons', 'Covers'], project)}
+    <div class="side-preview" data-nav-icons="${navStyles[nav].toLowerCase()}" data-project-style="${project}">
+      ${sample('home', 'house', 'Home')}${sample('inbox', 'inbox', navNames.inbox)}${sample('mytasks', 'circle-check', navNames.mytasks)}
+      <span class="sample-project">${ic('folder-kanban', 17)}Project</span>
+    </div>
+    <div class="side-preview footer-preview" data-nav-icons="${navStyles[footer].toLowerCase()}">
+      ${sample('bin', 'trash-2', 'Recycle bin')}${sample('sidebar', 'sliders-horizontal', 'Edit sidebar')}
+      ${sample('settings', 'settings', 'Settings')}${sample('user', 'user', 'Me')}
+    </div>
+  </section>`;
+}
 function arrange(k) {
   const prefs = layoutPrefs(k);
   const names = k === 'nav' ? navNames : widgetNames;
   const d = dialog(
     k === 'nav' ? 'Sidebar' : expandedHome() ? 'Customize Dashboard' : 'Customize Reader',
-    join(
+    (k === 'nav' ? sidebarAppearance() + '<div class="side-heading"><strong>Navigation items</strong><small>Show, pin or reorder</small></div>' : '') + join(
       ordering(k),
       id =>
         `<div class="xline" data-order="${id}"><label class="grow"><input type="checkbox" name="${id}" ${(k === 'widgets' ? widgetVisible(prefs, id) : !prefs[k + 'Hidden']?.includes(id)) ? 'checked' : ''}> ${names[id]}</label>${k === 'widgets' ? `<label><input type="checkbox" name="wide-${id}" ${isWide(id) ? 'checked' : ''}> Full width</label>` : `<label><input type="checkbox" name="pin-${id}" ${S.prefs.pins?.includes(id) ? 'checked' : ''}> Pin</label>`}${icon('up', 'arrow-up', 'Move up')}${icon('down', 'arrow-down', 'Move down')}</div>`,
@@ -1223,8 +1255,12 @@ function arrange(k) {
       const order = $$('dialog [data-order]').map(x => x.dataset.order);
       prefs[k + 'Order'] = order;
       prefs[k + 'Hidden'] = order.filter(id => !f.has(id));
-      if (k === 'nav') S.prefs.pins = order.filter(id => f.has('pin-' + id));
-      else {
+      if (k === 'nav') {
+        S.prefs.pins = order.filter(id => f.has('pin-' + id));
+        S.prefs.sidebarProjectView = projectViews[Number(f.get('sidebarProjectView'))] || 'list';
+        S.prefs.sidebarFooterIconStyle = navStyles[Number(f.get('sidebarFooterIconStyle'))] || 'Plain';
+        S.prefs.sidebarNavIconStyle = navStyles[Number(f.get('sidebarNavIconStyle'))] || 'Plain';
+      } else {
         prefs.nextActionEnabled = f.has('nextAction');
         prefs.wide = order.filter(id => f.has('wide-' + id));
         S.prefs.exclude = visibleProjects()
@@ -1236,6 +1272,17 @@ function arrange(k) {
     },
   );
   d.classList.add('custom-layout');
+  if (k === 'nav') {
+    d.classList.add('sidebar-customizer');
+    d.querySelector('.side-appearance').addEventListener('input', e => {
+      const { name, value } = e.target;
+      if (name === 'sidebarProjectView') d.querySelector('.side-preview').dataset.projectStyle = value;
+      else {
+        const preview = name === 'sidebarFooterIconStyle' ? '.footer-preview' : '.side-preview';
+        d.querySelector(preview).dataset.navIcons = iconStyle(navStyles[Number(value)]);
+      }
+    });
+  }
   const rows = d.querySelectorAll('[data-order]');
   for (const row of rows) row.insertAdjacentHTML('afterbegin', ic('grip-vertical', 14));
   reorderable(rows);
@@ -1477,6 +1524,9 @@ function dashboard() {
 function navigation() {
   const nav = $('.side-scroll'),
     group = nav.querySelector('.sgroup');
+  nav.dataset.navIcons = iconStyle(S.prefs.sidebarNavIconStyle);
+  const footerIcons = $('.side-bot');
+  if (footerIcons) footerIcons.dataset.navIcons = iconStyle(S.prefs.sidebarFooterIconStyle);
   const all = ordering('nav')
     .map(k => nav.querySelector('.sitem[data-r="' + k + '"]'))
     .filter(Boolean);
@@ -1495,6 +1545,15 @@ function navigation() {
     btn('bin', ic('trash-2', 15) + '<span>Recycle bin</span>', 'title="Recycle bin"', 'sitem') +
       btn('sidebar', ic('sliders-horizontal', 15) + '<span>Edit sidebar</span>', 'title="Edit sidebar"', 'sitem'),
   );
+  for (const item of $$('.side .sitem:not([data-r="project"])')) {
+    const glyph = item.firstElementChild;
+    if (!glyph || glyph.classList.contains('nav-glyph') || (glyph.localName !== 'svg' && item.dataset.pop !== 'user')) continue;
+    const wrap = document.createElement('span');
+    wrap.className = 'nav-glyph';
+    wrap.setAttribute('aria-hidden', 'true');
+    glyph.before(wrap);
+    wrap.append(glyph);
+  }
   $('.topsearch')?.insertAdjacentHTML(
     'beforebegin',
     btn('retry', esc(savedState), 'data-saved title="Local save status · Click to save"', 'xsave') +

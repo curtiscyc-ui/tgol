@@ -1136,3 +1136,87 @@ dialog.studio .modal-f {
 .shared-shell .proj-h .t {
   flex-wrap: wrap;
 }
+
+/* Project tiles in the expanded sidebar. */
+#side-projects[data-project-view="tiles"] .sproj { margin-block: 5px; }
+#side-projects[data-project-view="tiles"] .sproj > .sitem {
+  position: relative; display: grid; justify-items: center; align-content: center;
+  grid-template-columns: minmax(0, 1fr); gap: 5px; min-height: 78px; height: auto;
+  padding: 8px 30px; border: 1px solid color-mix(in srgb, currentColor 15%, transparent); border-radius: 12px;
+}
+#side-projects[data-project-view="tiles"] .sproj > .sitem > .pico {
+  display: grid; place-items: center; width: 42px; height: 42px; border-radius: 10px; cursor: inherit;
+}
+#side-projects[data-project-view="tiles"] .sproj > .sitem > .trunc { max-width: 100%; font-size: 12px; }
+#side-projects[data-project-view="tiles"] .sproj > .sitem > .sdot { position: absolute; inset: 9px 9px auto auto; }
+#side-projects[data-project-view="tiles"] .sproj > .sitem > .fav { position: absolute; inset: 8px auto auto 8px; }
+#side-projects[data-project-view="tiles"] .sproj > .sitem > .hov { position: absolute; inset: auto 4px 4px auto; }
+#side-projects[data-project-view="tiles"] .sproj > .sitem:focus-visible { outline: 2px solid var(--accent, #7caaff); outline-offset: -2px; }
+
+.sitem > .nav-glyph,.side-preview .nav-glyph{display:inline-grid;place-items:center;flex:0 0 auto}
+/* The collapsed shell hides every direct label span with !important. */
+.collapsed .side .sitem > span.nav-glyph{display:inline-grid !important}
+:is([data-nav-icons=color],[data-nav-icons=blocks]) .sitem .nav-glyph .i{color:inherit}
+.footer-preview :is([data-r=bin],[data-r=user]){--nav-color:#e49b84}
+.footer-preview :is([data-r=sidebar],[data-r=settings]){--nav-color:#b19afb}
+:is(.side,.side-preview) [data-r=home]{--nav-color:#8d9df9}
+:is(.side,.side-preview) [data-r=inbox]{--nav-color:#64b7f2}
+:is(.side,.side-preview) :is([data-r=mytasks],[data-r=tasks]){--nav-color:#54c794}
+.side :is([data-r=favorites],[data-r=timeline]){--nav-color:#e4ad55}
+.side :is([data-r=notifications],[data-r=calendar]){--nav-color:#ed929e}
+.side :is([data-r=overview],[data-r=projects],[data-r=settings],[data-x=sidebar]){--nav-color:#b19afb}
+.side :is([data-r=shared],[data-r=activity]){--nav-color:#62bfcb}
+.side :is([data-x=bin],[data-pop=user]){--nav-color:#e49b84}
+:is([data-nav-icons=color],[data-nav-icons=blocks]) .nav-glyph{color:color-mix(in srgb,var(--nav-color,#a6b7eb) 72%,var(--text,#eff2ff))}
+[data-nav-icons=blocks] .nav-glyph{width:23px;height:23px;border-radius:6px;background:color-mix(in srgb,var(--nav-color,#a6b7eb) 19%,transparent)}
+[data-nav-icons=blocks] [data-pop=user] .nav-glyph{width:27px;height:27px}
+.side-appearance{display:grid;gap:10px;padding:13px;border:1px solid var(--border,#ffffff22);border-radius:12px;margin-bottom:16px}
+.side-heading{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.side-heading small{font-size:11px;opacity:.8}
+.side-preview{display:flex;align-items:center;flex-wrap:wrap;gap:5px 9px;font-size:11px;min-height:43px}
+.side-preview > span{display:inline-flex;align-items:center;gap:4px}
+.side-preview .sample-project{margin-inline-start:auto;padding:4px 6px;border:1px solid var(--border,#ffffff22);border-radius:6px}
+.side-preview[data-project-style="1"] .sample-project{flex-direction:column;gap:0;min-width:68px}
+.sidebar-customizer .side-appearance + .side-heading{margin:0 1px 7px}
+[data-raised-surfaces] .content :is(.panel,.pcard,.p-card,.kcard,.game-card,.xwidget,.tcard) {
+  box-shadow: inset 0 1px 0 color-mix(in srgb,var(--text) 11%,transparent), 0 3px 11px #00000024;
+  border-color: color-mix(in srgb,var(--accent) 17%,var(--border,#8884));
+}
+
+.side-preview.footer-preview { min-height: 25px; border-top: 1px solid var(--border,#ffffff22); padding-top: 7px; }
+
+/* Sidebar appearance controls. */
+.side-style-choice{border:0;padding:0;margin:0;min-inline-size:0}
+.side-style-choice legend{padding:0;margin-bottom:5px;font-size:12px;font-weight:600}
+.side-segments{display:flex;gap:3px;padding:3px;border:1px solid var(--border);border-radius:999px;background:var(--sunken)}
+.side-segments label{position:relative;flex:1;min-width:0;cursor:pointer}
+.side-segment-input{position:absolute;inline-size:1px;block-size:1px;opacity:0;margin:0}
+.side-segments label>span{display:grid;place-items:center;min-height:30px;padding:1px 5px;border:1px solid transparent;border-radius:999px;font-size:12px;color:var(--text-2)}
+.side-segments label:hover>span{background:var(--surface-2)}
+.side-segment-input:checked+span{background:var(--surface-3);border-color:var(--border);color:var(--text);font-weight:650}
+.side-segment-input:focus-visible+span{outline:2px solid var(--accent);outline-offset:1px}
+.studio .side-style-choice{border:0;padding:0;margin:0}.studio .side-style-choice legend{padding:0}.studio .side-segments label{line-height:1.3}
+
+/* Covers use the project color and icon. */
+#side-projects[data-project-view=covers] .sproj { margin-block:6px }
+#side-projects[data-project-view=covers] .sproj>.sitem {
+  position:relative;isolation:isolate;overflow:hidden;display:grid;
+  grid-template-columns:minmax(0,1fr);justify-items:start;align-content:end;
+  gap:3px;height:auto;min-height:67px;padding:9px 38px 9px 10px;
+  border:1px solid var(--border);border-radius:var(--r);
+  background:var(--surface);box-shadow:var(--shadow-card);
+}
+#side-projects[data-project-view=covers] .sproj>.sitem:focus-visible { outline:2px solid var(--accent);outline-offset:-3px }
+#side-projects[data-project-view=covers] .sproj>.sitem>.pico { width:26px;height:26px;border-radius:7px }
+#side-projects[data-project-view=covers] .sproj>.sitem>.pico .i { width:16px;height:16px }
+#side-projects[data-project-view=covers] .sproj>.sitem>.trunc { max-width:100%;font-weight:600 }
+#side-projects[data-project-view=covers] .sproj>.sitem>.sdot { position:absolute;right:8px;top:8px }
+#side-projects[data-project-view=covers] .sproj>.sitem>.fav { position:absolute;right:17px;top:6px }
+#side-projects[data-project-view=covers] .sproj>.sitem>.hov { position:absolute;right:3px;bottom:4px }
+#side-projects .cover-art {
+  position:absolute;inset:0;z-index:-1;display:grid;justify-items:end;align-items:center;
+  padding-inline-end:14px;pointer-events:none;
+  background:radial-gradient(ellipse at 95% 18%,color-mix(in srgb,var(--cover) 23%,transparent),transparent 70%);
+}
+#side-projects .cover-art .i { width:74px;height:74px;color:var(--cover);opacity:.22;stroke-width:1 }
+.side-preview[data-project-style="2"] .sample-project {background:linear-gradient(125deg,var(--surface),color-mix(in srgb,var(--accent) 18%,var(--surface)));min-width:74px}

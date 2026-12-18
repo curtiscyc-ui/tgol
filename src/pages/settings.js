@@ -93,6 +93,16 @@ export function settingsBody(sec, title) {
           return `<button class="tcard ${P.theme === k ? 'on' : ''}" role="radio" aria-checked="${P.theme === k}" data-a="setTheme" data-v="${k}"><div class="tprev" style="${k === 'system' ? 'grid-template-columns:1fr 1fr;display:grid' : ''}">${k === 'system' ? `<div style="display:grid;grid-template-columns:30% 1fr">${pv(L)}</div><div style="display:grid;grid-template-columns:30% 1fr">${pv(Dk)}</div>` : pv(k === 'winter' ? { bg: '#0b1329', s: '#14213b', t: '#eff6ff', b: '#3b537b', a: '#f6cc7f' } : k === 'glass' ? { bg: '#191919', s: '#ffffff24', t: '#fff', b: '#ffffff55', a: '#f1f1f1' } : k === 'light' ? L : Dk)}</div><span class="row" style="font-weight:500;font-size:13px;gap:6px">${ic(k === 'light' ? 'sun' : k === 'dark' ? 'moon' : k === 'glass' ? 'droplet' : k === 'winter' ? 'snowflake' : 'monitor', 14)}${n}${P.theme === k ? `<span class="sp"></span><span style="color:var(--accent)">${ic('circle-check', 15)}</span>` : ''}</span></button>`;
         })
         .join('')}</div></div>
+      <div class="sblock"><h2>Surfaces and sidebar</h2>${srow(
+        'Card depth',
+        'Adjust shadows on dashboard and project cards.',
+        '<div class="seg" role="group" aria-label="Card depth">' +
+          [['flat', 'Default'], ['lifted', 'Raised']].map(([value, label]) => {
+            const active = (P.surfaceDepth || 'flat') === value;
+            return '<button type="button" class="' + (active ? 'on' : '') + '" aria-pressed="' + active +
+              '" data-a="setPref" data-k="surfaceDepth" data-v="' + value + '">' + label + '</button>';
+          }).join('') + '</div>',
+      )}${srow('Sidebar style', 'Choose icons, project views and links.', '<button class="btn" data-x="sidebar">Edit sidebar</button>')}</div>
       <div class="sblock"><h2>Typography</h2>${srow(
         'Interface font',
         'Choose how text looks throughout the game of life.',

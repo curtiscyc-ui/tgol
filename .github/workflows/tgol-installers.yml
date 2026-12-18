@@ -7,6 +7,9 @@ on:
     paths:
       - '.github/workflows/tgol-installers.yml'
       - 'packaging/**'
+      - 'src/**'
+      - 'scripts/package-*'
+      - 'package*.json'
 
 # Installer tests use disposable, native GitHub-hosted desktops. These jobs have
 # no release credentials. Only the exact files that pass the checks are retained.
@@ -35,40 +38,73 @@ jobs:
             zip: TGOL-macOS-x64-beta.zip
     runs-on: ${{ matrix.runner }}
     env:
+      VITE_TGOL_ENABLE_SHARING: 'false'
       ARCH: ${{ matrix.platform }}
       ZIP: ${{ matrix.zip }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24.23.0'
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
           python-version: '3.13'
-      - name: Fetch the published Beta 4 app
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm run lint
+      - run: npm test
+      - name: Fetch the published Beta 4 workspace fixture app
         shell: bash
         run: |
           set -euo pipefail
           curl --fail --silent --show-error --location --retry 3 \
-            "https://github.com/curtiscyc-ui/tgol/releases/download/v0.1.0-beta.4/$ZIP" -o "$ZIP"
+            "https://github.com/curtiscyc-ui/tgol/releases/download/v0.1.0-beta.4/$ZIP" -o previous.zip
           python -m pip install playwright==1.62.0
-      - name: Verify the ZIP, build Setup, and exercise the Start menu shortcut
+      - name: Build the personal Windows package from this revision
         if: runner.os == 'Windows'
         shell: pwsh
         run: |
+          $sdk = "$env:RUNNER_TEMP\webview2"
+          $payload = "$env:RUNNER_TEMP\TGOL-package"
+          $version = '1.0.4370.26'
+          $nuget = "https://api.nuget.org/v3-flatcontainer/microsoft.web.webview2/$version"
+          Invoke-WebRequest "$nuget/microsoft.web.webview2.$version.nupkg" -OutFile "$sdk.zip" -MaximumRetryCount 3
+          if ((Get-FileHash "$sdk.zip").Hash -ne '1C0DACAC84B70109B3FD42F90C53A0BA942ABC3A87590D7A4E0CCD86E4A06CF4') {
+            throw 'Unexpected WebView2 SDK package.'
+          }
+          Expand-Archive -LiteralPath "$sdk.zip" -DestinationPath $sdk
+          ./scripts/package-windows.ps1 -WebView2SdkDirectory $sdk -OutputDirectory $payload
+          Compress-Archive -Path "$payload\*" -DestinationPath $env:ZIP
+          $sha = (Get-FileHash $env:ZIP).Hash.ToLowerInvariant()
+          Set-Content -LiteralPath "$env:ZIP.sha256" -Value "$sha  $env:ZIP" -Encoding ascii
+          Write-Host "$sha  $env:ZIP"
+      - name: Build Setup, upgrade from Beta 4 and exercise the Start menu shortcut
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $previous = 'https://github.com/curtiscyc-ui/tgol/releases/download/v0.1.0-beta.4.installers/TGOL-Setup.exe'
+          Invoke-WebRequest $previous -OutFile previous-setup.exe -MaximumRetryCount 3
           ./packaging/windows/build.ps1 -PortableZip $env:ZIP -OutputDir installers
-          ./packaging/windows/test.ps1 -PortableZip $env:ZIP -Setup installers/TGOL-Setup.exe
+          ./packaging/windows/test.ps1 -PortableZip $env:ZIP -Setup installers/TGOL-Setup.exe -PreviousZip previous.zip -PreviousSetup previous-setup.exe
+          Copy-Item -LiteralPath $env:ZIP,"$env:ZIP.sha256" -Destination installers
       - name: Exercise Install and Finish in the Windows wizard
         if: runner.os == 'Windows'
         shell: pwsh
         run: ./packaging/windows/interactive.ps1 -PortableZip $env:ZIP -Setup installers/TGOL-Setup.exe
-      - name: Verify the ZIP, mount the DMG, and launch from Applications
+      - name: Build the Mac app, mount the DMG and launch from Applications
         if: runner.os == 'macOS'
         shell: bash
         run: |
           set -euo pipefail
           python -m pip install dmgbuild==1.6.5
-          python -B packaging/macos/build.py "$ARCH" "$ZIP" installers
-      - name: Retain the tested installer and its SHA-256 checksum
+          npm run build
+          node scripts/package-macos.mjs "$ARCH" portable
+          python -B packaging/macos/build.py "$ARCH" "portable/$ZIP" installers --previous previous.zip
+          cp "portable/$ZIP" installers/
+          cp portable/SHA256SUMS.txt "installers/$ZIP.sha256"
+          cat "installers/$ZIP.sha256"
+      - name: Retain the verified installer, portable app and SHA-256 checksums
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: TGOL-installer-${{ matrix.platform }}
