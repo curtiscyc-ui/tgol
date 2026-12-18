@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.0-beta.5
+
+- Preview sidebar changes before saving. Choose List, Large icons or Covers for projects and set the navigation and footer icons independently.
+- Select Default or Raised card depth in Appearance, including with Liquid Glass.
+- Press **Ctrl+K** and choose **Go to Archive** to view or restore archived work. Archive has moved out of the sidebar.
+- The public builds keep sharing off. Builds with sharing enabled can hide and restore Shared Projects using **Edit sidebar**.
+
 ## 0.1.0-beta.4
 
 - The official stacked-checkmark TGOL logo is now used in the app, the Windows and macOS package icons, GitHub, and the launch film.

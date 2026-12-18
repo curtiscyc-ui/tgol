@@ -4,11 +4,15 @@ from contextlib import closing
 import json
 import os
 from pathlib import Path
+from runpy import run_path
 import sqlite3
 import time
 import urllib.request
 
 from playwright.sync_api import expect, sync_playwright
+
+
+sidebar = run_path(str(Path(__file__).resolve().parents[1] / "sidebar_checks.py"))
 
 
 def wait_for_app(endpoint):
@@ -47,7 +51,7 @@ def main():
         raise RuntimeError("Only run this fixture in a GitHub-hosted Windows runner")
     parser = argparse.ArgumentParser()
     parser.add_argument("port", type=int)
-    parser.add_argument("mode", choices=("create", "read"))
+    parser.add_argument("mode", choices=("create", "read", "exercise", "persisted"))
     options = parser.parse_args()
     endpoint = f"http://127.0.0.1:{options.port}"
     title = "Pack the fictional moon garden"
@@ -64,9 +68,12 @@ def main():
             page.locator("#f-title").fill(title)
             page.locator("#f-desc").fill("Installer retention test with synthetic data only.")
             page.locator("#f-submit").click()
+            sidebar["seed_archive"](page)
         else:
             page.locator('nav[aria-label="Main"]').get_by_role("button", name="Tasks", exact=True).click()
             expect(page.get_by_text(title, exact=True).first).to_be_visible(timeout=10000)
+            if options.mode in ("exercise", "persisted"):
+                sidebar[options.mode](page)
         verify_save(database, title)
         print(f"PASS fictional task {options.mode} in the real desktop UI and SQLite workspace")
 

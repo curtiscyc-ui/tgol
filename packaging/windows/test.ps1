@@ -3,6 +3,8 @@
 param(
     [Parameter(Mandatory)][string]$PortableZip,
     [Parameter(Mandatory)][string]$Setup,
+    [Parameter(Mandatory)][string]$PreviousZip,
+    [Parameter(Mandatory)][string]$PreviousSetup,
     [string]$Compiler = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
 )
 $ErrorActionPreference = 'Stop'
@@ -12,6 +14,8 @@ if (!$IsWindows -or $env:GITHUB_ACTIONS -ne 'true' -or $env:RUNNER_ENVIRONMENT -
 }
 $Setup = (Resolve-Path -LiteralPath $Setup).ProviderPath
 $PortableZip = (Resolve-Path -LiteralPath $PortableZip).ProviderPath
+$PreviousZip = (Resolve-Path -LiteralPath $PreviousZip).ProviderPath
+$PreviousSetup = (Resolve-Path -LiteralPath $PreviousSetup).ProviderPath
 $program = Join-Path $env:LOCALAPPDATA 'Programs\TGOL'
 $workspace = Join-Path $env:LOCALAPPDATA 'Gr8r Studio'
 $shortcut = Join-Path ([Environment]::GetFolderPath('Programs')) 'TGOL.lnk'
@@ -23,13 +27,19 @@ foreach ($path in @($program, $workspace, $shortcut, $registration)) {
 if (Get-Process -Name 'the game of life','Gr8r Studio' -ErrorAction SilentlyContinue) {
     throw 'Refusing to test with an existing TGOL process.'
 }
-if ((Get-FileHash -LiteralPath $PortableZip).Hash -ne 'a94bdadd59e90672ede8bbc2dfab74d2130223c0e57132f89fbd36cbe0e9e4ab') {
+if ((Get-FileHash -LiteralPath $PreviousZip).Hash -ne 'a94bdadd59e90672ede8bbc2dfab74d2130223c0e57132f89fbd36cbe0e9e4ab' -or
+    (Get-FileHash -LiteralPath $PreviousSetup).Hash -ne '645d92e6a2240a32be6cc0b1065d06a3cf5ce5f151936e14ce7e11565d7acc6f') {
+    throw 'Expected the original Beta 4 Windows portable and Setup packages.'
+}
+if ((Get-Content -LiteralPath "$PortableZip.sha256" -Raw).Trim() -ne "$((Get-FileHash -LiteralPath $PortableZip).Hash)  $(Split-Path -Leaf $PortableZip)") {
     throw 'Unexpected Windows portable ZIP.'
 }
 if ((Get-Content -LiteralPath "$Setup.sha256" -Raw).Trim() -ne "$((Get-FileHash -LiteralPath $Setup).Hash)  TGOL-Setup.exe") {
     throw 'Setup checksum mismatch.'
 }
 $stage = (New-Item -ItemType Directory -Path "$env:RUNNER_TEMP\tgol-$([guid]::NewGuid())").FullName
+$previous = Join-Path $stage 'previous'
+Expand-Archive -LiteralPath $PreviousZip -DestinationPath $previous
 $portable = Join-Path $stage 'portable'
 Expand-Archive -LiteralPath $PortableZip -DestinationPath $portable
 
@@ -93,7 +103,7 @@ function Assert-Uninstalled {
 function Install-AndCheck([string]$Phase) {
     Invoke-Installer $Setup $Phase
     $entry = Get-ItemProperty -LiteralPath $registration
-    if ($entry.DisplayVersion -ne '0.1.0-beta.4' -or $entry.UninstallString.Trim('"') -ne "$program\unins000.exe") {
+    if ($entry.DisplayVersion -ne '0.1.0-beta.5' -or $entry.UninstallString.Trim('"') -ne "$program\unins000.exe") {
         throw 'Wrong version or uninstall registration.'
     }
     foreach ($file in Get-ChildItem -LiteralPath $portable -File -Recurse) {
@@ -133,7 +143,7 @@ function Test-Workspace([string]$Launch, [string]$Mode) {
         $written = $true
         $start = [Diagnostics.ProcessStartInfo]::new($Launch)
         $start.UseShellExecute = ($Launch -eq $shortcut)
-        $start.WorkingDirectory = if ($start.UseShellExecute) { $program } else { $portable }
+        $start.WorkingDirectory = if ($start.UseShellExecute) { $program } else { Split-Path -Parent $Launch }
         $start.WindowStyle = [Diagnostics.ProcessWindowStyle]::Hidden
         $launched = [Diagnostics.Process]::Start($start)
         python -B "$PSScriptRoot\workspace.py" $port $Mode
@@ -148,7 +158,7 @@ function Test-Workspace([string]$Launch, [string]$Mode) {
             throw "Workspace UI check failed: $Mode"
         }
         $process = Get-Process -Name 'the game of life'
-        $expected = if ($Launch -eq $shortcut) { "$program\$exe" } else { "$portable\$exe" }
+        $expected = if ($Launch -eq $shortcut) { "$program\$exe" } else { $Launch }
         if ($process.Count -ne 1 -or $process.Path -ne $expected) { throw 'Unexpected running application.' }
         if (![TGOLWindow]::BelongsTo($process.Id)) { throw 'TGOL did not open its own top-level window.' }
         Write-Host "PASS top-level TGOL window via $Launch"
@@ -158,7 +168,7 @@ function Test-Workspace([string]$Launch, [string]$Mode) {
         $policy.Dispose()
         if ($removeKey) { [Microsoft.Win32.Registry]::LocalMachine.DeleteSubKey($keyPath, $false) }
         foreach ($app in Get-Process -Name 'the game of life' -ErrorAction SilentlyContinue) {
-            if ($app.Path -in @("$program\$exe", "$portable\$exe")) {
+            if ($app.Path -in @("$program\$exe", "$portable\$exe", "$previous\$exe")) {
                 [void]$app.CloseMainWindow()
                 if (!$app.WaitForExit(5000)) { $app.Kill(); $app.WaitForExit() }
             }
@@ -221,17 +231,23 @@ Invoke-Installer "$program\unins000.exe" 'clean-uninstall'
 Assert-Uninstalled
 if (Test-Path -LiteralPath $workspace) { throw 'Silent install or uninstall created a workspace.' }
 
-Test-Workspace "$portable\$exe" 'create'
+Test-Workspace "$previous\$exe" 'create'
+Invoke-Installer $PreviousSetup 'beta4'
+if ((Get-ItemProperty -LiteralPath $registration).DisplayVersion -ne '0.1.0-beta.4') {
+    throw 'Previous version was not installed.'
+}
+Test-Workspace $shortcut 'read'
 $db = Join-Path $workspace 'workspace.sqlite'
-foreach ($phase in 'portable-to-setup','reinstall') {
+foreach ($phase in 'upgrade-from-beta4','reinstall') {
     $before = (Get-FileHash -LiteralPath $db).Hash
     Install-AndCheck $phase
     if ((Get-FileHash -LiteralPath $db).Hash -ne $before) { throw "$phase modified workspace bytes." }
-    Test-Workspace $shortcut 'read'
+    $mode = if ($phase -eq 'reinstall') { 'persisted' } else { 'exercise' }
+    Test-Workspace $shortcut $mode
 }
 $before = (Get-FileHash -LiteralPath $db).Hash
 Invoke-Installer "$program\unins000.exe" 'uninstall'
 Assert-Uninstalled
 if ((Get-FileHash -LiteralPath $db).Hash -ne $before) { throw 'Uninstall modified workspace bytes.' }
-Test-Workspace "$portable\$exe" 'read'
-Write-Host 'PASS portable task survived install, shortcut launches, reinstall, uninstall and return to portable.'
+Test-Workspace "$portable\$exe" 'persisted'
+Write-Host 'PASS Beta 4 portable task survived upgrade, shortcut launches, reinstall, uninstall and return to portable.'

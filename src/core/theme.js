@@ -27,6 +27,7 @@ export function applyPrefs() {
     r.style.removeProperty('--accent');
     r.style.removeProperty('--on-accent');
   }
+  r.toggleAttribute('data-raised-surfaces', p.surfaceDepth === 'lifted');
   r.setAttribute('data-side', p.side);
   r.setAttribute('data-density', p.density);
   if (p.motion === 'reduce') r.setAttribute('data-motion', 'reduce');

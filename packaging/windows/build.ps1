@@ -10,9 +10,8 @@ $ErrorActionPreference = 'Stop'
 if (!$IsWindows) { throw 'Build on Windows with Inno Setup 6.3+ and Python 3.12+.' }
 $Compiler = (Resolve-Path -LiteralPath $Compiler).ProviderPath
 $PortableZip = (Resolve-Path -LiteralPath $PortableZip).ProviderPath
-$expected = 'a94bdadd59e90672ede8bbc2dfab74d2130223c0e57132f89fbd36cbe0e9e4ab'
-if ((Get-FileHash -LiteralPath $PortableZip).Hash -ne $expected) {
-    throw 'Expected the published v0.1.0-beta.4 Windows x64 portable ZIP.'
+if ((Get-Content -LiteralPath "$PortableZip.sha256" -Raw).Trim() -ne "$((Get-FileHash -LiteralPath $PortableZip).Hash)  $(Split-Path -Leaf $PortableZip)") {
+    throw 'Portable ZIP checksum mismatch.'
 }
 $out = (New-Item -ItemType Directory -Force -Path $OutputDir).FullName
 $stage = (New-Item -ItemType Directory -Path (Join-Path $out ([guid]::NewGuid().ToString('N')))).FullName
@@ -21,6 +20,11 @@ try {
     Expand-Archive -LiteralPath $PortableZip -DestinationPath $payload
     python -B "$PSScriptRoot\..\..\scripts\verify_windows_package.py" $payload --flavor personal-only
     if ($LASTEXITCODE) { throw 'Portable payload verification failed.' }
+
+    $manifest = Get-Content -LiteralPath "$payload\manifest.json" -Raw | ConvertFrom-Json
+    if ($manifest.version -ne '0.1.0-beta.5' -or ($env:GITHUB_SHA -and $manifest.sourceBaseRevision -ne $env:GITHUB_SHA)) {
+        throw 'The portable app does not match the expected version and source revision.'
+    }
 
     if (!$Bootstrapper) {
         $Bootstrapper = Join-Path $stage 'MicrosoftEdgeWebview2Setup.exe'
