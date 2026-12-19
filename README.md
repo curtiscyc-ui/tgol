@@ -7,12 +7,16 @@
 
 <h1 align="center">The Game of Life</h1>
 <p align="center"><strong>Your projects, deadlines, and study plans in one desktop workspace.</strong></p>
+<p align="center">
+  <a href="https://tgol-launch.vercel.app/"><strong>Visit the website ↗</strong></a> &nbsp;·&nbsp;
+  <a href="https://tgol-launch.vercel.app/downloads.html"><strong>Download TGOL</strong></a>
+</p>
 
 TGOL is an offline personal planner for Windows and Mac. See what needs attention on Home, switch between project views without duplicating tasks, and plan your study from the same workspace. The first beta is built for one person and doesn't require an account.
 
 **Download Beta 5** &nbsp; [**Windows x64**](https://github.com/curtiscyc-ui/tgol/releases/download/v0.1.0-beta.5/TGOL-Setup.exe) · [**Mac (Apple silicon)**](https://github.com/curtiscyc-ui/tgol/releases/download/v0.1.0-beta.5/TGOL-Apple-Silicon.dmg) · [**Mac (Intel)**](https://github.com/curtiscyc-ui/tgol/releases/download/v0.1.0-beta.5/TGOL-Intel.dmg)
 
-[**Visit the website ↗**](https://tgol-launch.vercel.app/) · [**Installation help**](#get-the-app) · [**Set it up with a coding assistant**](#set-it-up-with-a-coding-assistant) · [**Make it yours**](#make-it-yours)
+[**Installation help**](#get-the-app) · [**Set it up with a coding assistant**](#set-it-up-with-a-coding-assistant) · [**Make it yours**](#make-it-yours)
 
 <a href="https://tgol-launch.vercel.app/watch.html"><picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/readme/take-control.jpg"><img width="100%" src="https://tgol-launch.vercel.app/media/take-control-768.webp" alt="Watch the 25-second TGOL launch film with sound"></picture></a>
 
